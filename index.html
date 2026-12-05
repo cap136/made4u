@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="14" y="6" width="34" height="44" rx="4" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="8" y="12" width="34" height="44" rx="4" fill="#ffcf3f" stroke="#1d1626" stroke-width="3"/><path d="M15 26h20M15 34h14M15 42h18" stroke="#1d1626" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="9" fill="#ff6b4a" stroke="#1d1626" stroke-width="3"/><path d="M42 46l3 3 5-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
   <div><h1>made<span>4</span>u</h1><p>One activity in, every learner's version out. Pick an activity, pick the worksheet profiles, print.</p></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#print">Print versions</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#help">How it works</a></nav>
+ <nav class="tabs" id="tabs"><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#help">How it works</a></nav>
 </header>
 
 <style>
@@ -171,6 +171,23 @@ html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;c
 .srow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .pbar{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.pbar span.b{flex:1;height:14px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:80px}.pbar span.b i{display:block;height:100%;background:#2f9e44}
 .page .tbl{font-size:13px;color:#111}.page .tbl th,.page .tbl td{border-bottom:1px solid #bbb}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+.tile{width:74px;height:84px;border:4px solid #444;border-radius:14px;background:#fff8d6;font:700 44px Andika,Nunito,sans-serif;color:#111}
+.tile:disabled{opacity:.25}
+.slots{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.slot{width:74px;height:84px;border-bottom:5px solid #111;display:grid;place-items:center;font:700 46px Andika,Nunito,sans-serif;color:#111}
+.cobj{font-size:64px;background:none;border:3px solid transparent;border-radius:16px;position:relative;padding:4px;line-height:1}
+.cobj.on{border-color:#2f9e44;background:#ebfbee}.cobj.on::after{content:attr(data-c);position:absolute;top:-6px;right:-6px;background:#2f9e44;color:#fff;font:900 16px Nunito;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center}
+.dragc{touch-action:none;cursor:grab;display:inline-grid;place-items:center;border:4px dashed #5b3c88;border-radius:22px;padding:14px 24px;background:#f6f1fb;margin:6px auto}
+.dragc.ghost{position:fixed;pointer-events:none;z-index:60;opacity:.9;margin:0}
+.rbtn.over{outline:5px solid #5b3c88;outline-offset:3px}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.yay{font-family:Fredoka,Nunito;font-size:30px;color:#2f9e44;text-align:center;min-height:40px}
+.playbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}.playbar label{min-width:200px;flex:1}
+.drawbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--line)}.sw[aria-pressed=true]{outline:4px solid var(--coral);outline-offset:2px}
+.dwrap{position:relative;max-width:900px;margin:0 auto;background:#fff;border:2px solid var(--line)}.dwrap img{display:block;width:100%;height:auto}.dwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.workimg{max-width:100%;border:1px solid #bbb;margin:6px 0}
 .dbox{display:inline-block;width:22px;height:22px;border:2px solid #333;border-radius:4px}
 .pdfw{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.pdfw{grid-template-columns:1fr}}
 .stage{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid var(--line);border-radius:6px;background:#fff;cursor:crosshair}
@@ -210,18 +227,19 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 
 /* ---------- state ---------- */
 let MY=store.get("acts",[]),PROF=store.get("profiles",[]),PICS=store.get("pics",{}),PDFA=[];
-const DB=new Promise(res=>{try{const r=indexedDB.open("made4u",1);r.onupgradeneeded=()=>r.result.createObjectStore("acts",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
-const idb=(mode,fn)=>DB.then(d=>d?new Promise((res,rej)=>{const tx=d.transaction("acts",mode),st=tx.objectStore("acts"),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}):Promise.reject(new Error("no storage")));
+const DB=new Promise(res=>{try{const r=indexedDB.open("made4u",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("acts"))d.createObjectStore("acts",{keyPath:"id"});if(!d.objectStoreNames.contains("work"))d.createObjectStore("work",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const idb=(mode,fn,store="acts")=>DB.then(d=>d?new Promise((res,rej)=>{const tx=d.transaction(store,mode),st=tx.objectStore(store),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}):Promise.reject(new Error("no storage")));
 const idbAll=()=>idb("readonly",s=>s.getAll()).catch(()=>[]);
 const idbPut=a=>idb("readwrite",s=>s.put(a));
 const idbDel=id=>idb("readwrite",s=>s.delete(id));
+const workPut=w=>idb("readwrite",s=>s.put(w),"work");const workGet=id=>idb("readonly",s=>s.get(id),"work");const workDel=id=>idb("readwrite",s=>s.delete(id),"work");
 const S=Object.assign({act:"colors",sel:["p1","p2","p3","p4","p5"],key:true,mark:"symbol",seed:1,limit:0,pic:false},store.get("state",{}));
 const save=()=>store.set("state",S);
 const acts=()=>M4U.bank.map(a=>Object.assign({src:"bank"},a)).concat(MY.map(a=>Object.assign({src:"mine"},a)),PDFA.map(a=>Object.assign({src:"pdf"},a)));
 const profs=()=>M4U.presets.map(p=>Object.assign({src:"preset"},p)).concat(PROF);
 const actBy=id=>acts().find(a=>a.id===id)||acts()[0];
 const profBy=id=>profs().find(p=>p.id===id);
-const TYPES={choose:"Choose the answer",count:"Count",match:"Match",sort:"Sort",write:"Write the word",crops:"From a PDF"};
+const TYPES={choose:"Choose the answer",count:"Count",match:"Match",sort:"Sort",write:"Write the word",crops:"From a PDF",pages:"PDF to write on"};
 
 /* ---------- activity model ---------- */
 function tok(s){if(s&&typeof s==="object")return s;const p=String(s??"").split("|");return {t:(p[0]||"").trim(),p:(p[1]||"").trim()}}
@@ -231,6 +249,7 @@ function norm(a){
  else if(a.type==="match"){const R=it.map(r=>tok(r[1]));items=it.map((r,i)=>{const L=tok(r[0]);return {p:L.t,pp:L.p,a:R[i],w:R.filter((_,j)=>j!==i)}})}
  else if(a.type==="sort"){cats=(a.cats||[]).map(tok);items=it.map(r=>{const t=tok(r[0]),c=+r[1];return {p:t.t,pp:t.p,a:cats[c]||{t:"?",p:""},ci:c,w:cats.filter((_,j)=>j!==c)}})}
  else if(a.type==="write"){const W=it.map(tok);items=W.map((w,i)=>({p:"",pp:w.p,a:w,w:W.filter((_,j)=>j!==i),word:true}))}
+ else if(a.type==="pages")items=[];
  else if(a.type==="crops")items=it.map(r=>{const C=r.c||[];const word=(r.w||"").trim();return {p:"",pp:"",qimg:r.q,noch:!C.length,a:{t:word,p:"",img:C[r.a]||""},w:C.filter((_,j)=>j!==r.a).map(x=>({t:"",p:"",img:x}))}});
  else items=it.map(r=>({p:r[0],pp:r[1]||"",a:tok(r[2]),w:(r[3]||[]).map(tok)}));
  return {title:a.title,dir:a.dir||"",type:a.type,cats,items};
@@ -328,11 +347,12 @@ function tabs(id){document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute
 function domTags(a){return (a.dom||[]).map(d=>`<span class="tag" title="${esc(M4U.domains[d]||"")}">${esc(d)}: ${esc(M4U.domains[d]||"")}</span>`).join("")}
 
 function printView(){
- tabs("print");const a=actBy(S.act),N=norm(a),P=profs();
+ tabs("print");if(actBy(S.act).type==="pages")S.act="colors";
+ const a=actBy(S.act),N=norm(a),P=profs();
  const grp=(src,label)=>{const L=P.filter(p=>p.src===src);return L.length?`<div class="grp">${label}</div>`+L.map(p=>`<label class="chk"><input type="checkbox" data-sel="${esc(p.id)}" ${S.sel.includes(p.id)?"checked":""}><span class="sym">${esc(p.mark||"•")}</span><span>${esc(p.name)}</span></label>`).join(""):""};
  V().innerHTML=`<div class="tool"><aside class="ctl" aria-label="Choices">
  <h2><i>1</i>Activity</h2>
- <select id="act" aria-label="Activity"><optgroup label="Starter bank">${M4U.bank.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>${PDFA.length?`<optgroup label="From PDFs">${PDFA.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>`:""}${MY.length?`<optgroup label="My activities">${MY.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>`:""}</select>
+ <select id="act" aria-label="Activity"><optgroup label="Starter bank">${M4U.bank.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>${PDFA.filter(x=>x.type!=="pages").length?`<optgroup label="From PDFs">${PDFA.filter(x=>x.type!=="pages").map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>`:""}${MY.length?`<optgroup label="My activities">${MY.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>`:""}</select>
  <div class="ainfo">${esc(TYPES[a.type]||a.type)} · ${N.items.length} items${a.std?" · "+esc(a.std):""}<div style="margin-top:4px">${domTags(a)}</div></div>
  <h2><i>2</i>Versions to print</h2>
  ${grp("preset","Ready-made levels")}${grp("profile","My profiles")}${grp("student","Students")}
@@ -342,7 +362,7 @@ function printView(){
  <label style="display:block;margin:6px 0"><span style="font-weight:900">Version mark on each page</span><select id="mark"><option value="symbol" ${S.mark==="symbol"?"selected":""}>Small symbol (students can't tell the level)</option><option value="name" ${S.mark==="name"?"selected":""}>Profile name</option><option value="none" ${S.mark==="none"?"selected":""}>None</option></select></label>
  <label style="display:block;margin:6px 0"><span style="font-weight:900">How many items</span><select id="limit">${[0,3,4,5,6,8].map(n=>`<option value="${n}" ${+S.limit===n?"selected":""}>${n?"First "+n:"All "+N.items.length}</option>`).join("")}</select></label>
  <label class="chk"><input type="checkbox" id="picm" ${S.pic?"checked":""}> Picture mode: tap any word in the preview to add my own picture</label>
- <div class="row"><button class="btn" data-a="print">Print all versions</button><button class="btn gh" data-a="shuffle">Mix up the order</button></div>
+ <div class="row"><button class="btn" data-a="print">Print all versions</button><button class="btn pl" data-a="playnow">Play on screen</button><button class="btn gh" data-a="shuffle">Mix up the order</button></div>
  <p class="note" id="pmsg">Tip: choose "Save as PDF" in the print window to keep a copy.</p>
  </aside>
  <section aria-label="Preview"><div class="pvbar"><h2>${esc(a.title)}: ${S.sel.filter(profBy).length} version${S.sel.filter(profBy).length===1?"":"s"}</h2></div>${S.pic?`<div class="pmode">Picture mode is on. Tap any word or picture on a page to add your own.</div>`:""}<div class="pages" id="pages"></div></section></div>`;
@@ -360,11 +380,11 @@ function activitiesView(){
  const L=acts().filter(a=>!f.length||f.some(d=>(a.dom||[]).includes(d))).filter(a=>!S.q||(a.title+" "+(a.std||"")).toLowerCase().includes(S.q.toLowerCase()));
  const used=[...new Set(acts().flatMap(a=>a.dom||[]))].sort();
  V().innerHTML=`<div class="sect"><h2>Activities</h2><p>The starter bank plus anything you make. Each activity becomes every version you choose.</p>
- <div class="row" style="margin:0 0 12px"><button class="btn" data-a="newact">+ New activity</button><button class="btn pl" data-a="newpdf">+ From a PDF</button><button class="btn gh" data-a="expacts">Copy my activities backup</button><button class="btn gh" data-a="impshow">Restore a backup</button></div>
+ <div class="row" style="margin:0 0 12px"><button class="btn" data-a="newact">+ New activity</button><button class="btn pl" data-a="newpdf">+ From a PDF</button><button class="btn pl" data-a="newpages">+ PDF to write on</button><button class="btn gh" data-a="expacts">Copy my activities backup</button><button class="btn gh" data-a="impshow">Restore a backup</button></div>
  <div id="imp"></div>
  <label style="display:block;max-width:420px;margin-bottom:8px"><span class="note" style="display:block;margin:0 0 4px">Search</span><input type="text" id="q" value="${esc(S.q||"")}" placeholder="Search titles and standards"></label>
  <div class="note" style="margin-bottom:4px">Filter by ABLLS-R domain (pick more than one):</div><div class="chips" style="margin-bottom:14px">${used.map(d=>`<button class="chip" data-f="${d}" aria-pressed="${f.includes(d)}">${d}: ${esc(M4U.domains[d]||"")}</button>`).join("")}</div>
- <div class="grid">${L.map(a=>`<article class="card ac"><h3>${esc(a.title)}</h3><p>${esc(TYPES[a.type]||a.type)} · ${(a.items||[]).length} items${a.src==="mine"?" · Mine":a.src==="pdf"?" · From a PDF":""}</p><p>${esc(a.std||"")}</p><div>${domTags(a)}</div><div class="row"><button class="btn sm" data-use="${esc(a.id)}">Print versions</button>${a.src==="pdf"?`<button class="btn gh sm" data-pedit2="${esc(a.id)}">Edit</button><button class="btn gh sm" data-pdel2="${esc(a.id)}">Delete</button>`:a.src==="mine"?`<button class="btn gh sm" data-edit="${esc(a.id)}">Edit</button><button class="btn gh sm" data-del="${esc(a.id)}">Delete</button>`:`<button class="btn gh sm" data-dup="${esc(a.id)}">Copy and edit</button>`}</div></article>`).join("")||`<p class="empty">No activities match.</p>`}</div></div>`;
+ <div class="grid">${L.map(a=>`<article class="card ac"><h3>${esc(a.title)}</h3><p>${esc(TYPES[a.type]||a.type)} · ${a.type==="pages"?(a.pages||[]).length+" pages":(a.items||[]).length+" items"}${a.src==="mine"?" · Mine":a.src==="pdf"?" · From a PDF":""}</p><p>${esc(a.std||"")}</p><div>${domTags(a)}</div><div class="row">${a.type==="pages"?"":`<button class="btn sm" data-use="${esc(a.id)}">Print versions</button>`}<button class="btn pl sm" data-play="${esc(a.id)}">Play</button>${a.src==="pdf"?`${a.type==="pages"?"":`<button class="btn gh sm" data-pedit2="${esc(a.id)}">Edit</button>`}<button class="btn gh sm" data-pdel2="${esc(a.id)}">Delete</button>`:a.src==="mine"?`<button class="btn gh sm" data-edit="${esc(a.id)}">Edit</button><button class="btn gh sm" data-del="${esc(a.id)}">Delete</button>`:`<button class="btn gh sm" data-dup="${esc(a.id)}">Copy and edit</button>`}</div></article>`).join("")||`<p class="empty">No activities match.</p>`}</div></div>`;
 }
 
 const FMT={
@@ -468,6 +488,7 @@ function helpView(){
  tabs("help");
  V().innerHTML=`<div class="sect card"><h2>How it works</h2>
  <ol style="font-weight:700;line-height:1.7;max-width:70ch"><li><b>Pick an activity</b> from the starter bank, or make your own under Activities. You type the question, the right answer and some wrong answers once.</li><li><b>Pick the versions.</b> Each worksheet profile sets four things: number of choices (cognitive and receptive), pictures or words (reading and language), how the student answers (fine motor: point, cut and glue, circle, trace, write), and print size and items per page (visual and attention).</li><li><b>Print.</b> Every version prints in one go, each with its own answer key if you want. A small symbol on each page tells you which version it is without labeling the student.</li></ol>
+ <p style="font-weight:700;max-width:70ch"><b>Play on screen:</b> any activity can be done digitally with the student's profile. Students tap answers, drag items into groups, tap objects to count, and build words from letter tiles (or type them at the most independent level). Student mode hides the teacher buttons and lets them try again, scoring first tries. Use "+ PDF to write on" to let students write, draw and highlight right on a worksheet, and save the finished pages to their session.</p>
  <p style="font-weight:700;max-width:70ch"><b>Sessions:</b> make a session for a student and a day, add activities, then run them on screen (the student taps, you mark the prompt level: independent, gestural, verbal, model or physical) or print the packet with a data sheet and enter the paper scores after. Each session has a printable report and a CSV export, and each student has a progress view over time.</p>
  <p style="font-weight:700;max-width:70ch">Use the ABLLS-R helper on the Profiles tab to get a suggested starting profile from domain scores, then save it for a student.</p>
  <p style="font-weight:700;max-width:70ch">Pictures: the starter bank uses built-in picture symbols. Turn on picture mode on the Print tab and tap any word to use your own photo or picture symbol instead. It updates every version.</p></div>
@@ -504,40 +525,131 @@ function sessionView(s){
  tabs("sessions");const P=profBy(s.sid);
  V().innerHTML=`<div class="sect"><div class="srow"><div><h2>${esc(s.sname)}: ${esc(nice(s.date))}</h2><p style="margin:4px 0 0">Profile: ${esc(P?P.name:"(deleted profile, Level 3 used)")}</p></div><a class="btn gh sm" href="#sessions" style="text-decoration:none;display:inline-flex;align-items:center">All sessions</a></div>
  <div class="card" style="margin-top:12px;overflow-x:auto"><table class="tbl"><thead><tr><th>Activity</th><th>ABLLS-R</th><th class="n">Scored</th><th class="n">Independent</th><th class="n">Prompted</th><th class="n">Incorrect or no response</th><th></th></tr></thead><tbody>
- ${s.acts.map((x,i)=>{const a=actBy(x.id),n=a?norm(a).items.length:0,t=tally(x.items);return `<tr><td><b>${esc(x.title)}</b></td><td>${(x.dom||[]).map(esc).join(", ")||"—"}</td><td class="n">${x.items.length} of ${n}</td><td class="n">${t.n?t.pI+"%":"—"}</td><td class="n">${t.n?t.pP+"%":"—"}</td><td class="n">${t.n?t.pX+"%":"—"}</td><td><div class="row" style="margin:0;flex-wrap:nowrap">${a?`<button class="btn sm" data-run="${i}">${x.items.length?"Redo":"Start"} on screen</button><button class="btn gh sm" data-paper="${i}">Paper scores</button>`:`<span class="note">Activity deleted</span>`}<button class="btn gh sm" data-rmact="${i}" aria-label="Remove ${esc(x.title)}">Remove</button></div></td></tr>`}).join("")}
+ ${s.acts.map((x,i)=>{const a=actBy(x.id),n=a?norm(a).items.length:0,t=tally(x.items);return `<tr><td><b>${esc(x.title)}</b></td><td>${(x.dom||[]).map(esc).join(", ")||"—"}</td><td class="n">${x.work?"Work sample":x.items.length+" of "+n}</td><td class="n">${t.n?t.pI+"%":"—"}</td><td class="n">${t.n?t.pP+"%":"—"}</td><td class="n">${t.n?t.pX+"%":"—"}</td><td><div class="row" style="margin:0;flex-wrap:nowrap">${x.work?`<button class="btn alt sm" data-work="${i}">View work</button>`:""}${a?(a.type==="pages"?`<button class="btn sm" data-run="${i}">${x.work?"Redo":"Start"} on screen</button>`:`<button class="btn sm" data-run="${i}">${x.items.length?"Redo":"Start"} on screen</button><button class="btn gh sm" data-paper="${i}">Paper scores</button>`):x.work?"":`<span class="note">Activity deleted</span>`}<button class="btn gh sm" data-rmact="${i}" aria-label="Remove ${esc(x.title)}">Remove</button></div></td></tr>`}).join("")}
  </tbody></table>
  <div class="row"><select id="addact" style="max-width:320px" aria-label="Add an activity"><option value="">+ Add an activity…</option>${acts().filter(a=>!s.acts.some(x=>x.id===a.id)).map(a=>`<option value="${esc(a.id)}">${esc(a.title)}</option>`).join("")}</select></div></div>
  <label style="display:block;margin-top:14px"><span style="font-weight:900">Session notes</span><textarea id="snotes" style="min-height:90px;font-family:inherit;font-size:16px" placeholder="Behavior, reinforcers, setting, anything to remember">${esc(s.notes||"")}</textarea></label>
  <div class="row"><button class="btn alt" data-a="packet">Print packet + data sheet</button><button class="btn pl" data-a="report">Print report</button><button class="btn gh" data-a="csv1">Copy scores as CSV</button><button class="btn gh" data-a="dl1">Download CSV</button><button class="btn gh" data-a="sdel">Delete session</button></div>
  <p class="note" id="smsg">Scores are saved on this device. Use initials, and copy or download the CSV to keep records elsewhere (it opens in Google Sheets or Excel).</p></div>`;
 }
-function runAct(s,ai){
- const x=s.acts[ai],a=actBy(x.id),P=profBy(s.sid)||M4U.presets[2],N=norm(a);
- RUN={s,ai,P,a,items:N.items,k:0,pl:"I",res:[],r:rng(hash(a.id+Date.now())),locked:false};runStep();
+function runAct(s,ai){const x=s.acts[ai],a=actBy(x.id);if(a.type==="pages"){drawPlay(a,{s,ai});return}startPlay({a,P:profBy(s.sid)||M4U.presets[2],s,ai,stu:false})}
+function startPlay(o){
+ const N=norm(o.a);RUN=Object.assign({items:N.items,type:N.type,k:0,pl:"I",res:[],r:rng(hash(o.a.id+Date.now())),locked:false,retry:o.stu},o);
+ if(!RUN.items.length){V().innerHTML=`<div class="sect card empty">This activity has no items yet.</div>`;return}
+ runStep();
 }
 function runStep(){
  const R=RUN,it=R.items[R.k],P=R.P,sh=P.show;
- let o=optsFor(it,Object.assign({},P,{choices:P.choices==="none"?3:P.choices}),R.r);
- if(it.noch)o=[];
- R.o=o;R.locked=false;R.pl="I";
- V().innerHTML=`<div class="sect"><div class="run fz-xl"><div class="rtop"><span>${esc(R.s.sname)} · ${esc(R.a.title)}</span><span>${R.k+1} of ${R.items.length}</span></div><div class="prog"><i style="width:${R.k/R.items.length*100}%"></i></div>
- <div style="text-align:center">${promptH(it,R.k,P,false).replace(/<p class="script">[\s\S]*?<\/p>/,"")}</div>
- ${o.length?`<div class="rgrid">${o.map((x,i)=>`<button class="rbtn ${x.ok&&P.errorless?"hl":""}" data-ro="${i}">${tk(x,sh)}</button>`).join("")}</div>`:`<p style="text-align:center;font-family:Nunito;font-size:18px">${it.a.t?"Answer: <b>"+esc(it.a.t)+"</b>. ":""}Teacher, record the response below.</p><div class="row" style="justify-content:center"><button class="btn" data-rman="+">Correct</button><button class="btn gh" data-rman="-">Incorrect</button></div>`}
- <div class="tbar"><b>Prompt used:</b>${PL.map(p=>`<button class="chip" data-rpl="${p[0]}" aria-pressed="${p[0]==="I"}">${p[1]}</button>`).join("")}<button class="chip" data-rman="NR">No response</button><button class="chip" data-a="rskip">Skip</button><button class="chip" data-a="rstop">Stop and save</button></div>
- <div id="rfb" style="font-family:Nunito;font-size:18px;font-weight:900;text-align:center;min-height:30px;margin-top:8px"></div></div></div>`;
+ R.locked=false;R.pl="I";R.first=null;R.tiles=null;
+ let o=optsFor(it,Object.assign({},P,{choices:P.choices==="none"?3:P.choices}),R.r);if(it.noch)o=[];R.o=o;
+ const pr=`<div style="text-align:center">${promptH(it,R.k,P,false).replace(/<p class="script">[\s\S]*?<\/p>/,"")}</div>`;
+ let body="";
+ const tilesMode=it.word&&(P.resp==="write"||P.resp==="trace"),typeMode=tilesMode&&P.choices==="none";
+ if(it.cnt){const n=it.cnt.n;body=`<div style="text-align:center;font-family:Nunito;font-size:17px;margin-top:6px">Tap each one to count.</div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px">${Array.from({length:n},(_,i)=>`<button class="cobj" data-cobj="${i}" aria-label="item ${i+1}">${esc(it.cnt.pic)}</button>`).join("")}</div>`}
+ if(typeMode){body+=`<div class="row" style="justify-content:center;margin-top:16px"><input type="text" id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:340px;font-size:34px;text-align:center;font-family:Andika" aria-label="Type the word"><button class="btn" data-a="typecheck">Check</button></div>`}
+ else if(tilesMode){const w=it.a.t.split("");const extra=(+P.choices>=3||P.choices==="all")?shuf("abcdefghilmnoprstu".split("").filter(c=>!w.includes(c)),R.r).slice(0,2):[];R.tiles={w,got:[]};const T=shuf(w.concat(extra),R.r);body+=`<div class="slots">${w.map((_,i)=>`<span class="slot" id="slot${i}"></span>`).join("")}</div><div class="tiles">${T.map((c,i)=>`<button class="tile" data-tile="${i}" data-ch="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="row" style="justify-content:center"><button class="btn gh sm" data-a="tileundo">Undo</button></div>`}
+ else if(R.type==="sort"&&o.length){body+=`<div style="text-align:center;font-family:Nunito;font-size:17px">Drag it into the right group, or tap the group.</div><div style="text-align:center"><span class="dragc" id="dragc">${tk({t:it.p,p:it.pp},sh)}</span></div>`}
+ if(!typeMode&&!tilesMode){body+=o.length?`<div class="rgrid">${o.map((x,i)=>`<button class="rbtn ${x.ok&&P.errorless?"hl":""}" data-ro="${i}">${tk(x,sh)}</button>`).join("")}</div>`:`<p style="text-align:center;font-family:Nunito;font-size:18px">${it.a.t?"Answer: <b>"+esc(it.a.t)+"</b>. ":""}Teacher, record the response below.</p><div class="row" style="justify-content:center"><button class="btn" data-rman="+">Correct</button><button class="btn gh" data-rman="-">Incorrect</button></div>`}
+ const who=R.s?esc(R.s.sname)+" · ":"";
+ const tbar=R.stu?`<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="chip" data-a="rstop">Stop</button></div>`:`<div class="tbar"><b>Prompt used:</b>${PL.map(p=>`<button class="chip" data-rpl="${p[0]}" aria-pressed="${p[0]==="I"}">${p[1]}</button>`).join("")}<button class="chip" data-rman="NR">No response</button><button class="chip" data-a="rskip">Skip</button><button class="chip" data-a="rstop">Stop and save</button></div>`;
+ V().innerHTML=`<div class="sect"><div class="run fz-xl"><div class="rtop"><span>${who}${esc(R.a.title)}</span><span>${R.k+1} of ${R.items.length}</span></div><div class="prog"><i style="width:${R.k/R.items.length*100}%"></i></div>${pr}${body}<div class="yay" id="rfb" aria-live="polite"></div>${tbar}</div></div>`;
+ if(typeMode)$("#typed").focus();
+ if(R.type==="sort"&&$("#dragc"))dragSetup();
 }
-function runRecord(r,chose){
- const R=RUN;if(R.locked)return;R.locked=true;const it=R.items[R.k];
- R.res.push({n:R.k+1,q:it.p||(it.word?"Write "+it.a.t:it.cnt?"How many? ("+it.cnt.n+")":"Item "+(R.k+1)),ans:it.a.t||"(picture)",r,pl:r==="+"?R.pl:R.pl,ch:chose||""});
- document.querySelectorAll("[data-ro]").forEach(b=>{const x=R.o[+b.dataset.ro];b.disabled=true;if(x.ok)b.classList.add("ok")});
- $("#rfb").textContent=r==="+"?"Nice work!":r==="NR"?"Recorded: no response.":"Recorded.";
- setTimeout(runNext,r==="+"?700:1300);
+function dragSetup(){
+ const c=$("#dragc");let g=null,over=null;
+ c.onpointerdown=e=>{if(RUN.locked)return;g=c.cloneNode(true);g.classList.add("ghost");g.removeAttribute("id");document.body.appendChild(g);mv(e);c.setPointerCapture(e.pointerId)};
+ const mv=e=>{if(!g)return;g.style.left=(e.clientX-g.offsetWidth/2)+"px";g.style.top=(e.clientY-g.offsetHeight/2)+"px";g.style.display="none";const el=document.elementFromPoint(e.clientX,e.clientY);g.style.display="";const b=el&&el.closest("[data-ro]");if(over&&over!==b)over.classList.remove("over");over=b;if(b)b.classList.add("over")};
+ c.onpointermove=mv;
+ c.onpointerup=e=>{if(!g)return;g.remove();g=null;if(over){over.classList.remove("over");over.click()}over=null};
 }
+function answer(ok,chose,btn){
+ const R=RUN;if(R.locked)return;const it=R.items[R.k];
+ const rec=r=>R.res.push({n:R.k+1,q:it.p||(it.word?"Write "+it.a.t:it.cnt?"How many? ("+it.cnt.n+")":"Item "+(R.k+1)),ans:it.a.t||"(picture)",r,pl:R.pl,ch:chose||""});
+ if(!R.first){R.first=1;rec(ok?"+":"-")}
+ if(ok){R.locked=true;if(btn)btn.classList.add("ok");document.querySelectorAll("[data-ro]").forEach(b=>b.disabled=true);$("#rfb").textContent=["Great job!","You got it!","Nice work!","Yes!"][R.k%4];setTimeout(runNext,900);return}
+ if(btn){btn.classList.add("no");if(R.retry)btn.disabled=true}
+ if(R.retry){$("#rfb").textContent="Try again!";$("#rfb").style.color="#c2410c";setTimeout(()=>{const f=$("#rfb");if(f){f.textContent="";f.style.color=""}},1200);return}
+ R.locked=true;document.querySelectorAll("[data-ro]").forEach(b=>{b.disabled=true;const x=R.o[+b.dataset.ro];if(x&&x.ok)b.classList.add("ok")});$("#rfb").textContent="Recorded.";$("#rfb").style.color="#555";setTimeout(runNext,1300);
+}
+function runRecord(r,chose){const R=RUN;if(R.locked)return;R.locked=true;const it=R.items[R.k];if(!R.first)R.res.push({n:R.k+1,q:it.p||(it.word?"Write "+it.a.t:it.cnt?"How many? ("+it.cnt.n+")":"Item "+(R.k+1)),ans:it.a.t||"(picture)",r,pl:R.pl,ch:chose||""});$("#rfb").textContent=r==="+"?"Nice work!":r==="NR"?"Recorded: no response.":"Recorded.";setTimeout(runNext,r==="+"?700:1200)}
+function tileTap(b){const R=RUN,T=R.tiles;if(!T||R.locked)return;const i=T.got.length;if(i>=T.w.length)return;T.got.push(b);b.disabled=true;$("#slot"+i).textContent=b.dataset.ch;if(T.got.length===T.w.length){const ok=T.got.map(x=>x.dataset.ch).join("")===T.w.join("");if(ok)answer(true,T.w.join(""));else{answer(false,T.got.map(x=>x.dataset.ch).join(""));if(R.retry||!R.locked){const s=document.querySelector(".slots");s.classList.add("shake");setTimeout(()=>{s.classList.remove("shake");T.got.forEach((x,k)=>{x.disabled=false;$("#slot"+k).textContent=""});T.got=[]},500)}}}}
 function runNext(){const R=RUN;if(!R)return;R.k++;if(R.k<R.items.length)runStep();else runFinish()}
 function runFinish(){
- const R=RUN;if(!R)return;const x=R.s.acts[R.ai];x.items=R.res;x.when=new Date().toISOString();saveSes();
- const t=tally(R.res),nx=R.s.acts.findIndex((y,i)=>i>R.ai&&!y.items.length);RUN=null;
- V().innerHTML=`<div class="sect"><div class="card" style="text-align:center"><h2>${esc(x.title)}: done</h2><p style="font-size:22px;font-weight:900;margin:10px 0">${t.I} independent · ${t.P} prompted · ${t.X} incorrect or no response</p><p class="note">${t.n} items scored and saved.</p><div class="row" style="justify-content:center">${nx>=0?`<button class="btn" data-run="${nx}" data-ses="${esc(R.s.id)}">Next: ${esc(R.s.acts[nx].title)}</button>`:""}<a class="btn gh" href="#s-${esc(R.s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a></div></div></div>`;
+ const R=RUN;if(!R)return;const t=tally(R.res);RUN=null;
+ if(R.s){const x=R.s.acts[R.ai];x.items=R.res;x.when=new Date().toISOString();saveSes()}
+ const nx=R.s?R.s.acts.findIndex((y,i)=>i>R.ai&&!y.items.length&&!y.work):-1;
+ const studs=profs().filter(p=>p.src==="student");
+ V().innerHTML=`<div class="sect"><div class="card" style="text-align:center"><h2>${esc(R.a.title)}: all done!</h2><p style="font-size:22px;font-weight:900;margin:10px 0">${t.I} independent${R.stu?"":` · ${t.P} prompted`} · ${t.X} not yet</p><p class="note">${R.stu?"First tries are counted.":""} ${R.s?"Saved to the session.":""}</p>
+ ${!R.s&&studs.length?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}" ${p.id===R.P.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="savetoday">Save to today's session</button></div><p class="note" id="stmsg"></p>`:""}
+ <div class="row" style="justify-content:center">${nx>=0?`<button class="btn" data-run="${nx}" data-ses="${esc(R.s.id)}">Next: ${esc(R.s.acts[nx].title)}</button>`:""}${R.s?`<a class="btn gh" href="#s-${esc(R.s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a>`:`<button class="btn" data-a="playagain">Play again</button><button class="btn gh" data-a="pickanother">Pick another</button>`}</div></div></div>`;
+ LAST={a:R.a,P:R.P,res:R.res,stu:R.stu};
+}
+let LAST=null;
+M4U.run=()=>RUN;
+function todaySession(sid){const P=profBy(sid),d=today();let s=SES.find(x=>x.sid===sid&&x.date===d);if(!s){s={id:uid(),sid,sname:P?P.name:"Student",date:d,acts:[],notes:""};SES.push(s)}return s}
+function playView(){
+ tabs("play");const A=acts().filter(a=>a.type==="pages"||norm(a).items.length),P=profs();
+ if(!S.pa||!actBy(S.pa))S.pa=A[0].id;if(!S.pp||!profBy(S.pp))S.pp="p3";
+ V().innerHTML=`<div class="sect"><h2>Play on screen</h2><p>Students do the activity on a tablet, laptop or the board. Their profile sets the choices, pictures and supports.</p>
+ <div class="card"><div class="playbar"><label><span style="font-weight:900">Activity</span><select id="pa">${A.map(a=>`<option value="${esc(a.id)}" ${a.id===S.pa?"selected":""}>${esc(a.title)}${a.type==="pages"?" (write on it)":""}</option>`).join("")}</select></label>
+ <label><span style="font-weight:900">Student or profile</span><select id="pp">${P.map(p=>`<option value="${esc(p.id)}" ${p.id===S.pp?"selected":""}>${esc(p.mark||"")} ${esc(p.name)}</option>`).join("")}</select></label></div>
+ <label class="chk"><input type="checkbox" id="pstu" ${S.pstu!==false?"checked":""}> Student mode: hide teacher buttons and let them try again until they get it (first tries are scored)</label>
+ <div class="row"><button class="btn" data-a="playgo">Start</button></div>
+ <p class="note">To save scores, pick a student. At the end, tap "Save to today's session."</p></div></div>`;
+}
+/* --- PDF to write on --- */
+let DR=null;
+function pagesNew(){
+ tabs("activities");
+ V().innerHTML=`<div class="sect"><h2>PDF to write on</h2><p>Students write, draw and highlight right on your worksheet with a finger, stylus or mouse. Their finished pages can be saved to their session as work samples.</p>
+ <div class="card form"><label><span>Title</span><input type="text" id="pg-title" placeholder="Worksheet title"></label><label class="btn alt fileb" style="display:inline-flex;align-items:center;width:max-content">Choose PDF<input type="file" accept="application/pdf" id="pg-file"></label><p class="note" id="pg-msg">Use PDFs you have the right to adapt for your students.</p></div></div>`;
+}
+async function pagesMake(file){
+ const m=$("#pg-msg");if(!window.pdfjsLib){m.textContent="The PDF reader didn't load. Check your internet connection and reload.";return}
+ try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+  for(let i=1;i<=Math.min(pdf.numPages,20);i++){m.textContent=`Preparing page ${i} of ${Math.min(pdf.numPages,20)}…`;const pg=await pdf.getPage(i),vp0=pg.getViewport({scale:1}),sc=Math.min(2,1400/vp0.width),vp=pg.getViewport({scale:sc}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;pages.push(c.toDataURL("image/jpeg",.8))}
+  const A={id:"pdfw-"+uid(),title:$("#pg-title").value.trim()||file.name.replace(/\.pdf$/i,""),type:"pages",dom:[],pages};
+  await idbPut(A);PDFA.push(A);S.pa=A.id;save();m.textContent=pdf.numPages>20?"Saved the first 20 pages.":"Saved.";if(location.hash==="#play")playView();else location.hash="play";
+ }catch(e){m.textContent="That PDF couldn't be opened or saved. If it has a password, remove it and try again."}
+}
+function drawPlay(a,ses){
+ DR={a,ses,pg:0,strokes:a.pages.map(()=>[]),tool:"pen",color:"#111111",size:4,cur:null};
+ const C=[["#111111","Black"],["#1c7ed6","Blue"],["#e03131","Red"],["#2f9e44","Green"]];
+ V().innerHTML=`<div class="sect"><h2 style="font-size:24px">${esc(a.title)}${ses?" · "+esc(ses.s.sname):""}</h2>
+ <div class="drawbar">${C.map(c=>`<button class="sw" data-col="${c[0]}" aria-label="${c[1]} pen" aria-pressed="${c[0]==="#111111"}" style="background:${c[0]}"></button>`).join("")}
+ <button class="chip" data-tool="hl" aria-pressed="false">Highlighter</button><button class="chip" data-tool="er" aria-pressed="false">Eraser</button>
+ <select id="dsize" style="width:auto" aria-label="Pen size"><option value="3">Thin</option><option value="6" selected>Medium</option><option value="12">Thick</option></select>
+ <button class="chip" data-a="dundo">Undo</button><button class="chip" data-a="dclear">Clear page</button>
+ <span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button class="chip" data-a="dprev">◀</button><b id="dpg"></b><button class="chip" data-a="dnext">▶</button></span>
+ <button class="btn sm" data-a="ddone">Done</button></div>
+ <div class="dwrap" id="dwrap"><img id="dimg" alt="Worksheet page"><canvas id="dcv"></canvas></div></div>`;
+ DR.size=6;drawPage();
+}
+function drawPage(){
+ const im=$("#dimg"),cv=$("#dcv");im.onload=()=>{cv.width=im.naturalWidth;cv.height=im.naturalHeight;redrawStrokes()};im.src=DR.a.pages[DR.pg];$("#dpg").textContent=`Page ${DR.pg+1} of ${DR.a.pages.length}`;
+ const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const k=cv.width/cv.getBoundingClientRect().width;DR.cur={tool:DR.tool,color:DR.color,size:(DR.tool==="hl"?DR.size*3.5:DR.tool==="er"?DR.size*4:DR.size)*k,p:[pt(e)]};DR.strokes[DR.pg].push(DR.cur);redrawStrokes()};
+ cv.onpointermove=e=>{if(!DR.cur)return;DR.cur.p.push(pt(e));redrawStrokes()};
+ cv.onpointerup=()=>{DR.cur=null};
+}
+function paint(ctx,list){for(const s of list){ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=s.size;if(s.tool==="er"){ctx.globalCompositeOperation="destination-out";ctx.strokeStyle="#000"}else{ctx.strokeStyle=s.tool==="hl"?"rgba(255,212,59,.45)":s.color;if(s.tool==="hl")ctx.globalCompositeOperation="multiply"}ctx.beginPath();s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(s.p.length===1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);ctx.stroke();ctx.restore()}}
+function redrawStrokes(){const cv=$("#dcv");if(!cv)return;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);paint(x,DR.strokes[DR.pg])}
+async function drawDone(){
+ const out=[];for(let i=0;i<DR.a.pages.length;i++){if(!DR.strokes[i].length&&DR.a.pages.length>1)continue;const im=new Image();im.src=DR.a.pages[i];await im.decode();const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);const o=document.createElement("canvas");o.width=c.width;o.height=c.height;paint(o.getContext("2d"),DR.strokes[i]);x.drawImage(o,0,0);out.push(c.toDataURL("image/jpeg",.8))}
+ const studs=profs().filter(p=>p.src==="student"),ses=DR.ses;
+ const W={id:"w-"+uid(),actId:DR.a.id,title:DR.a.title,imgs:out,when:new Date().toISOString()};DR.out=W;
+ if(ses){await saveWork(ses.s,W,ses.ai);return}
+ V().innerHTML=`<div class="sect"><div class="noprint card" style="text-align:center"><h2>${esc(DR.a.title)}: finished</h2>${studs.length?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="workday">Save to today's session</button></div>`:`<p class="note">Add students on the Profiles tab to save work samples to sessions.</p>`}<div class="row" style="justify-content:center"><button class="btn" data-a="print">Print finished pages</button><button class="btn gh" data-a="pickanother">Done</button></div><p class="note" id="pmsg"></p></div><div class="pages" style="margin-top:14px">${out.map(u=>`<section class="page" style="padding:.3in"><img src="${u}" alt="Finished page" style="width:100%"></section>`).join("")}</div></div>`;
+}
+async function saveWork(s,W,ai){
+ try{await workPut(W)}catch(e){V().innerHTML=`<div class="sect card">This device couldn't save the work sample. Free up some browser storage and try again.</div>`;return}
+ if(ai!=null&&s.acts[ai]){s.acts[ai].work=W.id;s.acts[ai].when=W.when}else s.acts.push({id:W.actId,title:W.title,dom:[],items:[],work:W.id,when:W.when});
+ saveSes();location.hash="s-"+s.id;
+}
+async function workView(s,ai){
+ const x=s.acts[ai],W=await workGet(x.work).catch(()=>null);
+ V().innerHTML=`<div class="noprint row" style="margin:0 0 14px"><button class="btn" data-a="print">Print</button><a class="btn gh" href="#s-${esc(s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a><p class="note" id="pmsg" style="margin:0">${esc(s.sname)} · ${esc(nice(s.date))}</p></div><div class="pages">${W?W.imgs.map(u=>`<section class="page" style="padding:.3in"><div class="wh"><span class="wt">${esc(x.title)}</span><span class="nm"><span>${esc(s.sname)}</span><span>${esc(nice(s.date))}</span></span></div><img src="${u}" alt="Work sample" style="width:100%"></section>`).join(""):`<div class="card empty">This work sample isn't on this device.</div>`}</div>`;
 }
 let PAP=null;
 function paperView(s,ai){
@@ -549,8 +661,8 @@ function paperView(s,ai){
 }
 function packetView(s){
  const P=profBy(s.sid)||M4U.presets[2];
- const ds=`<section class="page fz-m"><div class="wh"><span class="wt">Data sheet</span><span class="nm"><span>${esc(s.sname)}</span><span>${esc(nice(s.date))}</span></span></div><p style="font-family:Nunito;font-size:13px;margin:0 0 8px">Result: + correct, – incorrect, NR no response. Prompt: I independent, G gestural, V verbal, M model, P physical.</p>${s.acts.map(x=>{const a=actBy(x.id);if(!a)return "";const N=norm(a);return `<h4 style="font-family:Fredoka;margin:12px 0 4px">${esc(x.title)}</h4><table class="tbl"><thead><tr><th>#</th><th>Item</th><th>Answer</th><th>+ / – / NR</th><th>I G V M P</th></tr></thead><tbody>${N.items.map((it,k)=>`<tr><td>${k+1}</td><td>${esc(it.p||(it.word?"Write "+it.a.t:"Item "+(k+1)))}</td><td>${esc(it.a.t||"(picture)")}</td><td><span class="dbox"></span></td><td><span class="dbox"></span></td></tr>`).join("")}</tbody></table>`}).join("")}<div style="margin-top:12px;font-family:Nunito;font-size:13px">Notes: ${esc(s.notes||"")}</div><div class="foot"><span>made4u</span><b>${esc(P.mark||"")}</b></div></section>`;
- const pk=s.acts.map(x=>{const a=actBy(x.id);return a?versionH(a,P,{}):""}).join("");
+ const ds=`<section class="page fz-m"><div class="wh"><span class="wt">Data sheet</span><span class="nm"><span>${esc(s.sname)}</span><span>${esc(nice(s.date))}</span></span></div><p style="font-family:Nunito;font-size:13px;margin:0 0 8px">Result: + correct, – incorrect, NR no response. Prompt: I independent, G gestural, V verbal, M model, P physical.</p>${s.acts.map(x=>{const a=actBy(x.id);if(!a||a.type==="pages")return "";const N=norm(a);return `<h4 style="font-family:Fredoka;margin:12px 0 4px">${esc(x.title)}</h4><table class="tbl"><thead><tr><th>#</th><th>Item</th><th>Answer</th><th>+ / – / NR</th><th>I G V M P</th></tr></thead><tbody>${N.items.map((it,k)=>`<tr><td>${k+1}</td><td>${esc(it.p||(it.word?"Write "+it.a.t:"Item "+(k+1)))}</td><td>${esc(it.a.t||"(picture)")}</td><td><span class="dbox"></span></td><td><span class="dbox"></span></td></tr>`).join("")}</tbody></table>`}).join("")}<div style="margin-top:12px;font-family:Nunito;font-size:13px">Notes: ${esc(s.notes||"")}</div><div class="foot"><span>made4u</span><b>${esc(P.mark||"")}</b></div></section>`;
+ const pk=s.acts.map(x=>{const a=actBy(x.id);return a&&a.type!=="pages"?versionH(a,P,{}):a&&a.type==="pages"?a.pages.map(u=>`<section class="page" style="padding:.3in"><img src="${u}" alt="" style="width:100%"></section>`).join(""):""}).join("");
  V().innerHTML=`<div class="noprint row" style="margin:0 0 14px"><button class="btn" data-a="print">Print</button><a class="btn gh" href="#s-${esc(s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a><p class="note" id="pmsg" style="margin:0">Worksheets use ${esc(s.sname)}'s profile. The data sheet is last.</p></div><div class="pages">${pk}${ds}</div>`;
 }
 function reportView(s){
@@ -653,7 +765,7 @@ function loadPic(f){const r=new FileReader();r.onload=()=>{const im=new Image();
 function route(){
  const h=location.hash.slice(1)||"print";
  RUN=null;
- if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else printView();
+ if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else printView();
  window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{
@@ -662,8 +774,14 @@ document.addEventListener("click",e=>{
  if(S.pic&&!e.target.closest(".modal")){const k=e.target.closest(".page [data-k]");if(k){openPic(k.dataset.k);return}}
  const t=e.target.closest("button");if(!t)return;
  const d=t.dataset,a=d.a;
+ if(d.play){S.pa=d.play;save();location.hash="play";return}
+ if(d.work!==undefined){workView(sesBy(location.hash.slice(3)),+d.work);return}
+ if(d.cobj!==undefined){if(!t.classList.contains("on")){const n=document.querySelectorAll(".cobj.on").length+1;t.dataset.c=n;t.classList.add("on")}else{t.classList.remove("on");let k=0;document.querySelectorAll(".cobj.on").forEach(b=>b.dataset.c=++k)}return}
+ if(d.tile!==undefined){tileTap(t);return}
+ if(d.col){DR.color=d.col;DR.tool="pen";document.querySelectorAll("[data-col]").forEach(b=>b.setAttribute("aria-pressed",b===t));document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed","false"));return}
+ if(d.tool){DR.tool=DR.tool===d.tool?"pen":d.tool;document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tool===DR.tool));return}
  if(d.run!==undefined){const s=d.ses?sesBy(d.ses):sesBy(location.hash.slice(3));if(s)runAct(s,+d.run);return}
- if(d.ro!==undefined){if(RUN&&!RUN.locked){const x=RUN.o[+d.ro];t.classList.add(x.ok?"ok":"no");runRecord(x.ok?"+":"-",x.t||(x.img?"picture "+(+d.ro+1):""))}return}
+ if(d.ro!==undefined){if(RUN&&!RUN.locked){const x=RUN.o[+d.ro];answer(x.ok,x.t||(x.img?"picture "+(+d.ro+1):""),t)}return}
  if(d.rman){runRecord(d.rman,"");return}
  if(d.rpl){if(RUN){RUN.pl=d.rpl;document.querySelectorAll("[data-rpl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rpl===d.rpl))}return}
  if(d.paper!==undefined){paperView(sesBy(location.hash.slice(3)),+d.paper);return}
@@ -686,8 +804,22 @@ document.addEventListener("click",e=>{
  if(a==="print"){try{window.print()}catch(err){$("#pmsg").textContent="Printing is blocked in this preview. Open made4u from its GitHub link to print."}}
  else if(a==="shuffle"){S.seed=(S.seed||1)+1;save();drawPages()}
  else if(a==="newact")editView(null);
+ else if(a==="playnow"){S.pa=S.act;save();location.hash="play"}
+ else if(a==="playgo"){S.pa=$("#pa").value;S.pp=$("#pp").value;S.pstu=$("#pstu").checked;save();const a2=actBy(S.pa);if(a2.type==="pages")drawPlay(a2,null);else startPlay({a:a2,P:profBy(S.pp),s:null,stu:S.pstu})}
+ else if(a==="playagain"){if(LAST)startPlay({a:LAST.a,P:LAST.P,s:null,stu:LAST.stu})}
+ else if(a==="savetoday"){if(LAST){const s=todaySession($("#savestu").value);let x=s.acts.find(y=>y.id===LAST.a.id);if(!x){x={id:LAST.a.id,title:LAST.a.title,dom:LAST.a.dom||[],items:[]};s.acts.push(x)}x.items=LAST.res;x.when=new Date().toISOString();saveSes();$("#stmsg").innerHTML=`Saved to <a href="#s-${esc(s.id)}">${esc(s.sname)}'s session for today</a>.`;t.disabled=true}}
+ else if(a==="workday"){const s=todaySession($("#savestu").value);saveWork(s,DR.out,null)}
+ else if(a==="newpages")pagesNew();
+ else if(a==="pickanother"){RUN=null;if(location.hash==="#play")playView();else location.hash="play"}
+ else if(a==="typecheck"){const v=$("#typed").value.trim().toLowerCase(),it=RUN.items[RUN.k];answer(v===it.a.t.toLowerCase(),v,null);if(v!==it.a.t.toLowerCase()&&RUN.retry){$("#typed").value="";$("#typed").focus()}}
+ else if(a==="tileundo"){const T=RUN&&RUN.tiles;if(T&&T.got.length&&!RUN.locked){const b=T.got.pop();b.disabled=false;$("#slot"+T.got.length).textContent=""}}
+ else if(a==="dundo"){DR.strokes[DR.pg].pop();redrawStrokes()}
+ else if(a==="dclear"){if(t.dataset.sure){DR.strokes[DR.pg]=[];redrawStrokes();delete t.dataset.sure;t.textContent="Clear page"}else{t.dataset.sure=1;t.textContent="Tap again to clear"}}
+ else if(a==="dprev"){if(DR.pg>0){DR.pg--;drawPage()}}
+ else if(a==="dnext"){if(DR.pg<DR.a.pages.length-1){DR.pg++;drawPage()}}
+ else if(a==="ddone")drawDone();
  else if(a==="rskip"){if(RUN&&!RUN.locked)runNext()}
- else if(a==="rstop"){if(RUN){const s=RUN.s,x=s.acts[RUN.ai];if(RUN.res.length){x.items=RUN.res;saveSes()}RUN=null;sessionView(s)}}
+ else if(a==="rstop"){if(RUN){const s=RUN.s;if(s){const x=s.acts[RUN.ai];if(RUN.res.length){x.items=RUN.res;saveSes()}RUN=null;sessionView(s)}else{RUN=null;if(location.hash==="#play")playView();else location.hash="play"}}}
  else if(a==="papsave"){const {s,ai}=PAP,x=s.acts[ai],a2=actBy(x.id),N=norm(a2);x.items=N.items.map((it,k)=>({n:k+1,q:it.p||(it.word?"Write "+it.a.t:it.cnt?"How many? ("+it.cnt.n+")":"Item "+(k+1)),ans:it.a.t||"(picture)",r:$(`[data-pr="${k}"]`).value,pl:$(`[data-pp="${k}"]`).value,ch:"paper"})).filter(y=>y.r);x.when=new Date().toISOString();saveSes();sessionView(s)}
  else if(a==="packet")packetView(sesBy(location.hash.slice(3)));
  else if(a==="report")reportView(sesBy(location.hash.slice(3)));
@@ -729,6 +861,8 @@ document.addEventListener("change",e=>{
  if(t.id==="e-type"){ED.type=t.value;$("#fmt").innerHTML=FMT[ED.type];$("#catw").hidden=ED.type!=="sort";return}
  if(t.dataset.abf){S.abf=Object.assign({},S.abf,{[t.dataset.abf]:t.checked});save();drawSugg();return}
  if(t.id==="pifile"&&t.files[0]){loadPic(t.files[0]);t.value="";return}
+ if(t.id==="pg-file"&&t.files[0]){pagesMake(t.files[0]);t.value="";return}
+ if(t.id==="dsize"){DR.size=+t.value;return}
  if(t.id==="pd-file"&&t.files[0]){openPdf(t.files[0]);t.value="";return}
 });
 document.addEventListener("input",e=>{
@@ -757,7 +891,7 @@ document.addEventListener("submit",e=>{
   PROF=PROF.filter(x=>x.id!==PE.id);PROF.push(PE);store.set("profiles",PROF);if(!S.sel.includes(PE.id)){S.sel.push(PE.id);save()}profilesView();
  }
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#pim").classList.contains("on")){$("#pim").classList.remove("on");drawPagesSafe()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="typed"){e.preventDefault();const b=document.querySelector('[data-a="typecheck"]');if(b)b.click();return}if(e.key==="Escape"&&$("#pim").classList.contains("on")){$("#pim").classList.remove("on");drawPagesSafe()}});
 window.addEventListener("hashchange",route);
 window.addEventListener("resize",()=>{if(PD&&$("#stage"))drawRects()});
 idbAll().then(L=>{PDFA=L||[];route()});

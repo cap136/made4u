@@ -873,6 +873,7 @@ function homeView(){
  <a class="hcard" href="#profiles"><b>👤 Profiles</b><span>Worksheet profiles, students and the ABLLS-R helper.</span></a>
  <a class="hcard" href="#sessions"><b>📊 Sessions</b><span>Run activities for a student, score prompts, print reports.</span></a>
  <a class="hcard" href="#directions"><b>🧩 Visual Directions</b><span>Step-by-step picture directions to print or show.</span></a>
+ <a class="hcard" href="https://cap136.github.io/teacher_dash/hubs/album/index.html" target="_blank" rel="noopener"><b>📁 Visuals Album ↗</b><span>All your uploaded pictures and symbols. They show up in every picture picker here.</span></a>
  <a class="hcard" href="#help"><b>❓ How it works</b><span>The full guide, plus backup and restore.</span></a>
  </div></div>`;
 }
@@ -886,6 +887,7 @@ function helpView(){
  <p style="font-weight:700;max-width:70ch"><b>Visual Directions:</b> build step-by-step directions with pictures (templates, your icon bank, or snap photos of each step), pick a layout (list, strip, grid, First-Then, one at a time or cut-out cards), then print, show on screen for students to check off, or share a link.</p>
  <p style="font-weight:700;max-width:70ch"><b>More ways to adapt:</b> every profile has the same options as Teacher Dash &gt; Adapt: number supports (dots, ten frames, tally marks), item number styles, check box and letter box answers, answer lines and boxes, cut and paste choices, sorting colors, done boxes, break and all done boxes, highlighted key words, name tracing, fonts, paper color and themes. Give a profile ABLLS-R levels and each activity adapts to the level for its skill area, or use the 🎯 ABLLS-R adapt menu on the Print tab.</p>
  <p style="font-weight:700;max-width:70ch">Use the ABLLS-R helper on the Profiles tab to get a suggested starting profile from domain scores, then save it for a student.</p>
+ <p style="font-weight:700;max-width:70ch"><b>Your Visuals Album:</b> pictures you've added to the Visuals Album in Teacher Dash show up here too, in the worksheet picture box and the Visual Directions picture picker. New uploads and step photos you take here go into the album. The album is saved in this browser, so use its backup to move it to another device.</p>
  <p style="font-weight:700;max-width:70ch">Pictures: the starter bank uses built-in picture symbols. Turn on picture mode on the Print tab and tap any word to use your own photo or picture symbol instead. It updates every version.</p></div>
  <div class="sect card"><h2 style="font-size:24px">Back up everything</h2><p class="note">Your activities, profiles, students and pictures are saved in this browser. Copy a backup to move them to another device or keep them safe.</p>
  <div class="row"><button class="btn alt" data-a="expall">Copy full backup</button></div><textarea id="impall" placeholder="Paste a full backup here to restore it" style="margin-top:10px"></textarea><div class="row"><button class="btn" data-a="impall">Restore</button></div><p class="note" id="allmsg"></p></div>`;
@@ -1230,19 +1232,21 @@ function vdChanged(){saveVC();vdDraw()}
 function vdLib(){const el=$("#vdlib");if(!el)return;el.innerHTML=VD.length?VD.map(d=>`<div class="srow" style="padding:4px 0;border-bottom:1px solid var(--soft)"><span style="font-weight:800">${esc(d.title||"Untitled")} <small class="note">${vdSteps(d).length} steps</small></span><span><button class="chip" data-vopen="${esc(d.id)}">Open</button><button class="chip" data-vdel="${esc(d.id)}">Delete</button></span></div>`).join(""):`<p class="note">Nothing saved yet. Use 💾 Save.</p>`}
 function vdIcons(){const el=$("#vdib");if(!el)return;el.innerHTML=`<div style="max-height:220px;overflow:auto">${ICONS.map((x,i)=>`<div class="step-row" data-ii="${i}"><button type="button" class="ic-btn" data-ia="pic">${iconH(x.i)||"＋"}</button><input type="text" value="${esc(x.w)}" aria-label="Word"><button type="button" class="chip" data-ia="del">✕</button></div>`).join("")}</div><div class="row"><button class="btn gh sm" data-a="icadd">＋ Add a word</button><button class="btn gh sm" data-a="icdef">↺ Defaults</button></div>`}
 const saveIcons=()=>{if(!store.set("icons",ICONS))alert("This device is out of picture space.")};
-function fileToIcon(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const m=260,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.84))};img.src=r.result};r.readAsDataURL(file)}
+function fileToIcon(file,cb){try{if(window.TDAlbum&&file instanceof Blob)TDAlbum.add(file,{from:"made4u"}).catch(()=>{})}catch(e){}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const m=260,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.84))};img.src=r.result};r.readAsDataURL(file)}
 function mmOpen(html){const m=$("#mm"),b=m.firstElementChild;b.innerHTML=html;m.classList.add("on");return b}
 function mmClose(){if(window._camStop)window._camStop();$("#mm").classList.remove("on")}
 function openPicker(cur,cb){
  const b=mmOpen(`<h2 style="font-size:22px">Choose a picture</h2>
   <div class="row"><input type="text" id="pkIn" placeholder="Paste an emoji or a picture link" value="${cur&&!cur.startsWith("data:")?esc(cur):""}" style="flex:1"><button class="btn" type="button" id="pkUse">Use</button></div>
   <div class="row"><label class="btn gh fileb">📷 Upload<input type="file" accept="image/*" id="pkFile"></label><label class="btn gh fileb">📸 Take a picture<input type="file" accept="image/*" capture="environment" id="pkCam"></label><button class="btn gh" type="button" id="pkAuto">✨ Match from the words</button></div>
+  <h3 style="font-size:16px;margin:10px 0 4px">📁 My Visuals Album</h3><div id="pkAlb"><p class="note">Loading your album…</p></div>
   <h3 style="font-size:16px;margin:10px 0 4px">Your icon bank</h3><div class="pk-grid">${ICONS.filter(x=>x.i).map(x=>`<button type="button" data-ic="${esc(x.i)}" title="${esc(x.w)}">${iconH(x.i)}</button>`).join("")}</div>
   <h3 style="font-size:16px;margin:10px 0 4px">More</h3><div class="pk-grid">${EXTRA_EMOJI.map(e=>`<button type="button" data-ic="${e}">${e}</button>`).join("")}</div>
   <div class="row"><button class="btn gh" type="button" id="pkX">Cancel</button></div>`);
  const done=v=>{mmClose();cb(v)};
  $("#pkUse").onclick=()=>done($("#pkIn").value.trim());$("#pkAuto").onclick=()=>done("");$("#pkX").onclick=mmClose;
  $("#pkFile").onchange=$("#pkCam").onchange=e=>{const f=e.target.files[0];if(f)fileToIcon(f,done)};
+ const al=$("#pkAlb");if(window.TDAlbum)TDAlbum.mount(al,pic=>done(pic));else al.innerHTML='<p class="note">The album didn’t load. Check your internet connection.</p>';
  b.querySelectorAll(".pk-grid button").forEach(x=>x.onclick=()=>done(x.dataset.ic));
 }
 function snapSteps(){
@@ -1255,7 +1259,7 @@ function snapSteps(){
  const noCam=()=>{vid.hidden=true;$("#camSnap").hidden=true;$("#camFlip").hidden=true;$("#camMsg").textContent="No live camera here. Use “Phone camera / photo”."};
  const start=async()=>{stop();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return noCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});vid.srcObject=stream}catch(e){noCam()}};
  const add=u=>{VC.steps=VC.steps.filter(x=>(x.text||"").trim()||x.icon);VC.steps.push({icon:u,text:""});$("#camStrip").insertAdjacentHTML("beforeend",`<img src="${u}" alt="">`);vdSteps0();vdChanged()};
- $("#camSnap").onclick=()=>{if(!vid.videoWidth)return;const m=320,sc=Math.min(1,m/Math.max(vid.videoWidth,vid.videoHeight));const c=document.createElement("canvas");c.width=Math.round(vid.videoWidth*sc);c.height=Math.round(vid.videoHeight*sc);c.getContext("2d").drawImage(vid,0,0,c.width,c.height);add(c.toDataURL("image/jpeg",.82))};
+ $("#camSnap").onclick=()=>{if(!vid.videoWidth)return;const m=320,sc=Math.min(1,m/Math.max(vid.videoWidth,vid.videoHeight));const c=document.createElement("canvas");c.width=Math.round(vid.videoWidth*sc);c.height=Math.round(vid.videoHeight*sc);c.getContext("2d").drawImage(vid,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.82);if(window.TDAlbum)TDAlbum.add(u,{folder:"Activities",from:"made4u"}).catch(()=>{});add(u)};
  $("#camFlip").onclick=()=>{facing=facing==="environment"?"user":"environment";start()};
  $("#camFile").onchange=e=>{[...e.target.files].forEach(f=>fileToIcon(f,add));e.target.value=""};
  $("#camDone").onclick=()=>{mmClose();const em=[...document.querySelectorAll("#vds input")].find(i=>!i.value);if(em)em.focus()};

@@ -24,6 +24,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script>var M4U={bank:[],presets:[],domains:{}};</script>
 <script src="data/profiles.js"></script>
 <script src="data/bank.js"></script>
+<script src="data/site.js"></script>
 </head>
 <body>
 <style>
@@ -37,6 +38,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs a{color:#fff;text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.btn:disabled{opacity:.45;cursor:default}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
 .hcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;min-height:44px}
 .hcard:hover{border-color:var(--plum)}
@@ -50,7 +52,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="14" y="6" width="34" height="44" rx="4" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="8" y="12" width="34" height="44" rx="4" fill="#ffcf3f" stroke="#1d1626" stroke-width="3"/><path d="M15 26h20M15 34h14M15 42h18" stroke="#1d1626" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="9" fill="#ff6b4a" stroke="#1d1626" stroke-width="3"/><path d="M42 46l3 3 5-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
   <div><h1>made<span>4</span>u</h1><p>One activity in, every learner's version out. Pick an activity, pick the worksheet profiles, print.</p></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#home">Home</a><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#directions">Visual Directions</a><a href="#help">How it works</a></nav>
+ <nav class="tabs" id="tabs"><a href="#home">Home</a><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#directions">Visual Directions</a><a href="#help">How it works</a><a href="#settings">⚙️ Settings</a></nav>
 </header>
 
 <style>
@@ -308,6 +310,14 @@ html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;c
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const store={get(k,d){try{const v=localStorage.getItem("m4u-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("m4u-"+k,JSON.stringify(v));return true}catch(e){return false}}};
+/* ---------- site defaults (⚙️ Settings, published in data/site.js) ---------- */
+const SITE_PUB=window.M4U_SITE||{};
+const SITE_DRAFT=(()=>{const d=store.get("siteDraft",null);if(d&&JSON.stringify(d)===JSON.stringify(SITE_PUB)){try{localStorage.removeItem("m4u-siteDraft")}catch(e){}return null}return d})();
+const SITE=SITE_DRAFT||SITE_PUB;
+const BANK_ALL=M4U.bank.slice(),PRESETS_ALL=M4U.presets.slice();
+(function(){const hid=SITE.hidden||[];M4U.bank=M4U.bank.filter(a=>!hid.includes(a.id)).concat((SITE.extraActs||[]).filter(a=>!BANK_ALL.some(b=>b.id===a.id)));
+ (SITE.presets||[]).forEach(p=>{const i=M4U.presets.findIndex(x=>x.id===p.id);if(i>-1)M4U.presets[i]=p;else M4U.presets.push(p)});
+ const hp=SITE.hiddenPresets||[];if(hp.length&&M4U.presets.some(p=>!hp.includes(p.id)))M4U.presets=M4U.presets.filter(p=>!hp.includes(p.id))})();
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -322,9 +332,9 @@ const idbAll=()=>idb("readonly",s=>s.getAll()).catch(()=>[]);
 const idbPut=a=>idb("readwrite",s=>s.put(a));
 const idbDel=id=>idb("readwrite",s=>s.delete(id));
 const workPut=w=>idb("readwrite",s=>s.put(w),"work");const workGet=id=>idb("readonly",s=>s.get(id),"work");const workDel=id=>idb("readwrite",s=>s.delete(id),"work");
-const S=Object.assign({act:"colors",sel:["p1","p2","p3","p4","p5"],key:true,mark:"symbol",seed:1,limit:0,pic:false},store.get("state",{}));
+const S=Object.assign({act:SITE.defaultAct||"colors",sel:SITE.defaultSel||M4U.presets.map(p=>p.id).slice(0,5),key:true,mark:"symbol",seed:1,limit:0,pic:false},store.get("state",{}));
 const save=()=>store.set("state",S);
-const acts=()=>M4U.bank.map(a=>Object.assign({src:"bank"},a)).concat(MY.map(a=>Object.assign({src:"mine"},a)),PDFA.map(a=>Object.assign({src:"pdf"},a)));
+const acts=()=>M4U.bank.filter(b=>!MY.some(m=>m.id===b.id)).map(a=>Object.assign({src:"bank"},a)).concat(MY.map(a=>Object.assign({src:"mine"},a)),PDFA.map(a=>Object.assign({src:"pdf"},a)));
 const profs=()=>M4U.presets.map(p=>Object.assign({src:"preset"},p)).concat(PROF);
 const actBy=id=>acts().find(a=>a.id===id)||acts()[0];
 const profBy=id=>profs().find(p=>p.id===id);
@@ -828,6 +838,7 @@ function abllsMenu(){
  m.classList.add("on");draw();
 }
 /* what each level changes: editable, same as Teacher Dash > Adapt */
+(function(){Object.entries(SITE.levelMap||{}).forEach(([d,m])=>{if(!ABLLS_MENU[d])return;Object.entries(m).forEach(([l,ids])=>{ABLLS_MENU[d][2][+l-1]=ids.filter(id=>CARDS[id])})});(SITE.levelNames||[]).forEach((n,i)=>{if(n&&LEVELS[i]){if(n.name)LEVELS[i][1]=n.name;if(n.about)LEVELS[i][2]=n.about}})})();
 const LV_DEF={};Object.entries(ABLLS_MENU).forEach(([d,v])=>LV_DEF[d]=JSON.parse(JSON.stringify(v[2])));
 const LV_NAMES_DEF=JSON.parse(JSON.stringify(LEVELS));
 function applyLevels(){const m=store.get("levelMap",{}),nm=store.get("levelNames",[]);Object.keys(ABLLS_MENU).forEach(d=>{ABLLS_MENU[d][2]=JSON.parse(JSON.stringify(LV_DEF[d]));Object.entries(m[d]||{}).forEach(([l,ids])=>{ABLLS_MENU[d][2][+l-1]=ids.filter(id=>CARDS[id])})});
@@ -866,6 +877,8 @@ function homeView(){
  <h2 style="font-size:24px;margin-top:22px">Quick start</h2>
  <ol class="hsteps"><li><b>Pick an activity.</b> Start with the starter bank on Print versions, or type your own under Activities.</li><li><b>Pick the versions.</b> Check the ready-made levels, or make a profile for a student under Profiles.</li><li><b>Print or play.</b> Print every version at once with answer keys, or have a student do it on screen under Play.</li></ol>
  <div class="row" style="margin-top:16px"><a class="btn" href="#print">Start printing</a><a class="btn alt" href="#help">Read the full how-to</a></div></div>
+ ${(()=>{const F=(SITE.featured||[]).map(id=>acts().find(a=>a.id===id)).filter(Boolean);const T=SITE.vdTemplates||[];if(!F.length&&!T.length)return"";
+  return `<div class="sect"><h2 style="font-size:24px">⭐ Examples to try</h2><div class="hgrid">${F.map(a=>`<button class="hcard" style="text-align:left;cursor:pointer" data-use="${esc(a.id)}"><b>📝 ${esc(a.title)}</b><span>${esc(TYPES[a.type]||"")}${a.std?" · "+esc(a.std):""}</span></button>`).join("")}${T.map((d,i)=>`<a class="hcard" href="#directions" data-vdex="${i}"><b>🧩 ${esc(d.title||"Example")}</b><span>${(d.steps||[]).length} steps · Visual Directions</span></a>`).join("")}</div></div>`})()}
  <div class="sect"><h2 style="font-size:24px">Go to</h2><div class="hgrid">
  <a class="hcard" href="#print"><b>🖨️ Print versions</b><span>One activity, every level, printed in one go.</span></a>
  <a class="hcard" href="#play"><b>▶️ Play</b><span>Students do any activity on screen, or write on a PDF.</span></a>
@@ -1162,6 +1175,7 @@ function loadPic(f){if(window.TDAlbum)TDAlbum.add(f,{name:PK,from:"made4u"}).cat
 /* ---------- routing and events ---------- */
 /* ---------- Visual Directions (same builder as Teacher Dash > Adapt) ---------- */
 const DEFAULT_ICONS=[["raise hand","✋"],["turn in","📥"],["hand in","📥"],["line up","🚶"],["wash","🧼"],["write","✏️"],["trace","✍️"],["read","📖"],["cut","✂️"],["glue","🧴"],["color","🖍️"],["circle","⭕"],["draw","🎨"],["name","🏷️"],["count","🔢"],["add","➕"],["subtract","➖"],["match","🔗"],["listen","👂"],["look","👀"],["point","👉"],["touch","👆"],["sit","🪑"],["quiet","🤫"],["wait","⏳"],["clean","🧹"],["check","✅"],["finish","🏁"],["done","🏁"],["break","🛋️"],["ask","🙋"],["help","🙋"],["get","🎒"],["backpack","🎒"],["folder","📂"],["open","📂"],["think","💭"],["say","🗣️"],["talk","🗣️"],["sort","🗂️"],["choose","👆"],["pick","👆"],["fold","📄"],["paper","📄"],["timer","⏲️"],["eat","🍎"],["snack","🍎"],["lunch","🥪"],["drink","🥤"],["bathroom","🚻"],["toilet","🚽"],["flush","🚽"],["water","🚰"],["soap","🧼"],["rinse","💦"],["dry","🧻"],["scrub","🙌"],["computer","💻"],["ipad","📱"],["tablet","📱"],["put","📦"],["walk","🚶"],["hands","🙌"],["pencil","✏️"],["book","📖"],["math","🔢"],["spell","🔤"],["letter","🔤"],["word","🔤"],["picture","🖼️"],["clap","👏"],["breathe","🌬️"],["calm","😌"],["stop","🛑"],["play","🧸"],["coat","🧥"],["shoes","👟"],["bus","🚌"],["home","🏠"],["music","🎵"],["do the work","📝"],["work","📝"],["task","📝"],["hang","🪝"],["go","➡️"]];
+if(Array.isArray(SITE.icons)&&SITE.icons.length)DEFAULT_ICONS.splice(0,DEFAULT_ICONS.length,...SITE.icons.map(x=>[x.w,x.i]));
 const DIR_TEMPLATES=[
  ["Worksheet routine",["Write your name","Read the directions","Do the work","Check your work","Turn in your work"]],
  ["Independent work",["Get your folder","Do 3 tasks","Raise hand for help","Put folder away","Choose a break"]],
@@ -1171,6 +1185,7 @@ const DIR_TEMPLATES=[
  ["Calm down",["Stop","Breathe 5 times","Count to 10","Choose a calm tool","Go back to work"]],
  ["Bathroom",["Go to the bathroom","Use the toilet","Flush","Wash hands","Walk back to class"]]
 ];
+(SITE.vdTemplates||[]).forEach(d=>DIR_TEMPLATES.push([d.title||"Example",(d.steps||[]).map(x=>x.text||""),d]));
 const EXTRA_EMOJI="😀 😊 😢 😡 😴 🤔 👍 👎 👋 ✋ 🙌 👏 🧠 ❤️ ⭐ 🌟 ✅ ❌ ⚠️ 🛑 🟢 🔴 🟡 🔵 ⏰ 📅 🏫 🏠 🚌 🚗 🍽️ 🥪 🥤 🧃 🎵 🎧 📚 📝 🧩 🎲 🧸 ⚽ 🏀 🛝 🌳 ☀️ 🌧️ ❄️ 🧥 👟 🎒 🧻 🚽 🪥 💤 🔇 🔊 👩‍🏫 👨‍🏫 💬 ✨ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣".split(" ");
 const DIR_OPTS={textSize:"M",numSize:"M",checkStyle:"box",checkSize:"M",numStyle:"circle",layout:"list",size:"M",textPos:"below",font:"andika",numbers:true,checks:true};
 const DIR_UI=[
@@ -1282,14 +1297,87 @@ function shareOpen(){const m=location.hash.match(/^#(vd|act)=(.+)$/);if(!m)retur
  if(d&&d.type&&d.items){d.id="my-"+uid();MY.push(d);store.set("acts",MY);S.act=d.id;save();location.hash="print";setTimeout(()=>{const n=$("#pmsg");if(n)n.textContent=`Added “${d.title}” to your activities.`},80);return true}
  return false}
 
+/* ---------- ⚙️ Settings: the defaults and examples everyone sees (PIN-locked) ---------- */
+const sha=async t=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("m4u:"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")};
+const draft=()=>store.get("siteDraft",null)||JSON.parse(JSON.stringify(SITE_PUB));
+const setDraft=d=>{store.set("siteDraft",d)};
+const ghRepo=()=>store.get("ghRepo","")||(location.hostname.endsWith(".github.io")?location.hostname.split(".")[0]+"/"+(location.pathname.split("/")[1]||""):"");
+function siteFile(d){return `/* made4u site defaults: what everyone sees first. Made by ⚙️ Settings in made4u. */\nwindow.M4U_SITE = ${JSON.stringify(d,null,1)};\n`}
+async function ghPublish(d){const repo=ghRepo(),tok=store.get("ghToken","");if(!repo||!tok)throw new Error("Connect GitHub first (below).");
+ const api=(path,o={})=>fetch("https://api.github.com/repos/"+repo+path,{...o,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok,...(o.headers||{})}});
+ const cur=await api("/contents/data/site.js");if(cur.status===401)throw new Error("GitHub didn't accept the key. Make a new one.");const sha0=cur.ok?(await cur.json()).sha:undefined;
+ const r=await api("/contents/data/site.js",{method:"PUT",body:JSON.stringify({message:"Update made4u site defaults (⚙️ Settings)",content:btoa(unescape(encodeURIComponent(siteFile(d)))),sha:sha0})});
+ if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||("GitHub said "+r.status))}}
+function settingsView(){
+ tabs("settings");const d=draft();
+ if(d.pin&&sessionStorage.getItem("m4u-unlocked")!==d.pin){
+  V().innerHTML=`<div class="sect card" style="max-width:420px"><h2>⚙️ Settings</h2><p class="note">These settings change what everyone sees. Enter the PIN to open them.</p>
+   <label><span style="font-weight:900">PIN</span><input type="password" inputmode="numeric" id="pinIn" autocomplete="off"></label><div class="row" style="margin-top:10px"><button class="btn" id="pinGo">Open</button></div><p class="note" id="pinMsg"></p></div>`;
+  const go=async()=>{if(await sha($("#pinIn").value)===d.pin){sessionStorage.setItem("m4u-unlocked",d.pin);settingsView()}else{$("#pinMsg").textContent="That PIN didn't match.";$("#pinIn").select()}};
+  $("#pinGo").onclick=go;$("#pinIn").onkeydown=e=>{if(e.key==="Enter")go()};$("#pinIn").focus();return}
+ const hid=new Set(d.hidden||[]),fea=new Set(d.featured||[]),extra=new Set((d.extraActs||[]).map(a=>a.id)),hp=new Set(d.hiddenPresets||[]),ps=new Set((d.presets||[]).map(p=>p.id)),
+  sel=new Set(d.defaultSel||PRESETS_ALL.map(p=>p.id).slice(0,5)),vdt=new Set((d.vdTemplates||[]).map(x=>x.id));
+ const pub=JSON.stringify(d)===JSON.stringify(SITE_PUB);
+ const tg=(attr,id,on,label)=>`<label class="chk" style="margin:0;white-space:nowrap"><input type="checkbox" ${attr}="${esc(id)}" ${on?"checked":""}> ${label}</label>`;
+ const row=(title,sub,cells)=>`<div class="srow" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--soft)"><div style="flex:1;min-width:200px"><b>${esc(title)}</b>${sub?`<div class="note" style="margin:0">${esc(sub)}</div>`:""}</div>${cells}</div>`;
+ const myProfs=PROF;const myVD=VD;
+ V().innerHTML=`<div class="sect"><h2>⚙️ Settings</h2><p class="note" style="max-width:75ch">Choose what everyone sees first: which starter activities show, which are ⭐ examples on Home, the ready-made profiles, what the levels do, and the Visual Directions examples. Changes show on this device right away. <b>Publish</b> sends them to every device and to anyone using made4u.</p>
+  <div class="card" style="padding:10px 14px;margin:10px 0;background:${pub?"#e9f6e9":"#fff8e1"}"><b>${pub?"✅ Everything here is published.":"● You have changes that aren't published yet."}</b> <button class="btn sm" id="stPub" ${pub?"disabled":""}>📤 Publish to everyone</button> <button class="btn gh sm" id="stDl">⬇️ Download site.js</button> ${!pub&&SITE_DRAFT?`<button class="btn gh sm" id="stUndo">Undo my changes</button>`:""}<span class="note" id="stMsg"></span></div></div>
+
+ <div class="sect card"><h2 style="font-size:22px">📝 Activities</h2><p class="note">Hide starters you don't use, pick ⭐ examples for Home, and choose the one Print opens on. Your own activities can join the starter bank for everyone.</p>
+  ${BANK_ALL.map(a=>row(a.title,(TYPES[a.type]||a.type)+(a.dom?" · "+a.dom.join(", "):""),tg("data-shid",a.id,!hid.has(a.id),"Show")+tg("data-sfea",a.id,fea.has(a.id),"⭐ Example")+`<label class="chk" style="margin:0"><input type="radio" name="sdef" value="${esc(a.id)}" ${(d.defaultAct||"colors")===a.id?"checked":""}> Opens first</label>`)).join("")}
+  <h3 style="margin-top:14px">My activities</h3>${MY.length?MY.map(a=>row(a.title,TYPES[a.type]||a.type,tg("data-sext",a.id,extra.has(a.id),"Add to starters")+tg("data-sfea",a.id,fea.has(a.id),"⭐ Example")+`<label class="chk" style="margin:0"><input type="radio" name="sdef" value="${esc(a.id)}" ${d.defaultAct===a.id?"checked":""}> Opens first</label>`)).join(""):`<p class="empty">None yet. Make one under Activities.</p>`}</div>
+
+ <div class="sect card"><h2 style="font-size:22px">👤 Ready-made profiles</h2><p class="note">Choose which ready-made levels show and which are checked when Print opens. Your own profiles can become ready-made for everyone.</p>
+  ${PRESETS_ALL.map(p=>row(p.name,p.desc||"",tg("data-shp",p.id,!hp.has(p.id),"Show")+tg("data-ssel",p.id,sel.has(p.id),"Checked at start"))).join("")}
+  <h3 style="margin-top:14px">My profiles</h3>${myProfs.filter(p=>p.src!=="student").length?myProfs.filter(p=>p.src!=="student").map(p=>row(p.name,"",tg("data-sps",p.id,ps.has(p.id),"Add as ready-made")+tg("data-ssel",p.id,sel.has(p.id),"Checked at start"))).join(""):`<p class="empty">None yet. Students are never shared.</p>`}</div>
+
+ <div class="sect card"><h2 style="font-size:22px">🎯 What the levels do</h2><p class="note">Set the levels the way you want with ⚙️ What the levels do, then copy them here so everyone starts with them.</p>
+  <p><b>Defaults now:</b> ${Object.keys(d.levelMap||{}).length||(d.levelNames||[]).length?`your own levels (${Object.keys(d.levelMap||{}).join(", ")||"names only"})`:"made4u's built-in levels"}</p>
+  <div class="row"><button class="btn gh" data-a="lvedit">⚙️ What the levels do</button><button class="btn" id="stLvCopy">Copy this device's levels into the defaults</button><button class="btn gh" id="stLvClear">Use the built-in levels</button></div></div>
+
+ <div class="sect card"><h2 style="font-size:22px">🧩 Visual Directions</h2><p class="note">Turn saved directions into examples everyone can start from (with their pictures and layout). They also show on Home.</p>
+  ${myVD.length?myVD.map(v=>row(v.title||"Untitled",(v.steps||[]).length+" steps",tg("data-svd",v.id,vdt.has(v.id),"Example for everyone"))).join(""):`<p class="empty">No saved directions yet. Save some on the Visual Directions tab.</p>`}
+  <div class="row" style="margin-top:8px"><button class="btn gh" id="stIcons">Use this device's icon bank as the default</button>${d.icons?`<button class="btn gh" id="stIconsClr">Use the built-in icon bank</button>`:""}</div></div>
+
+ <div class="sect card"><h2 style="font-size:22px">🔒 PIN</h2><p class="note">${d.pin?"A PIN protects this page.":"No PIN yet. Set one so students and other staff don't change the defaults."} It keeps this page closed on shared computers. The real lock on publishing is your GitHub key, which only lives on your devices.</p>
+  <div class="row"><input type="password" inputmode="numeric" id="stPin" placeholder="New PIN" style="max-width:160px"><button class="btn" id="stPinSet">${d.pin?"Change PIN":"Set PIN"}</button>${d.pin?`<button class="btn gh" id="stLock">🔒 Lock now</button>`:""}</div></div>
+
+ <div class="sect card"><h2 style="font-size:22px">🔗 Publishing</h2><p class="note">Publishing saves <code>data/site.js</code> in your made4u GitHub repo. It needs a GitHub key with <b>Contents: read and write</b> on that repo (GitHub → Settings → Developer settings → Fine-grained tokens). The key stays on this device only.</p>
+  <div class="row"><label style="flex:1"><span style="font-weight:900">Repo</span><input type="text" id="stRepo" value="${esc(ghRepo())}" placeholder="yourname/made4u"></label><label style="flex:2"><span style="font-weight:900">GitHub key</span><input type="password" id="stTok" value="${store.get("ghToken","")?"••••••••":""}" placeholder="github_pat_…"></label></div>
+  <p class="note">${store.get("ghToken","")?"✅ Connected on this device.":"Not connected on this device yet."} No key? Use ⬇️ Download site.js and upload it to the repo's data folder.</p></div>`;
+ const upd=fn=>{const x=draft();fn(x);setDraft(x);settingsView()};
+ V().onchange=e=>{const t=e.target,D=t.dataset;
+  if(D.shid!==undefined)upd(x=>{const s=new Set(x.hidden||[]);t.checked?s.delete(D.shid):s.add(D.shid);x.hidden=[...s]});
+  else if(D.sfea!==undefined)upd(x=>{const s=new Set(x.featured||[]);t.checked?s.add(D.sfea):s.delete(D.sfea);x.featured=[...s]});
+  else if(D.sext!==undefined)upd(x=>{x.extraActs=(x.extraActs||[]).filter(a=>a.id!==D.sext);if(t.checked){const a=MY.find(m=>m.id===D.sext);if(a)x.extraActs.push(JSON.parse(JSON.stringify(a)))}});
+  else if(t.name==="sdef")upd(x=>{x.defaultAct=t.value});
+  else if(D.shp!==undefined)upd(x=>{const s=new Set(x.hiddenPresets||[]);t.checked?s.delete(D.shp):s.add(D.shp);x.hiddenPresets=[...s]});
+  else if(D.ssel!==undefined)upd(x=>{const s=new Set(x.defaultSel||PRESETS_ALL.map(p=>p.id).slice(0,5));t.checked?s.add(D.ssel):s.delete(D.ssel);x.defaultSel=[...s]});
+  else if(D.sps!==undefined)upd(x=>{x.presets=(x.presets||[]).filter(p=>p.id!==D.sps);if(t.checked){const p=PROF.find(m=>m.id===D.sps);if(p){const c=JSON.parse(JSON.stringify(p));c.src="preset";x.presets.push(c)}}});
+  else if(D.svd!==undefined)upd(x=>{x.vdTemplates=(x.vdTemplates||[]).filter(v=>v.id!==D.svd);if(t.checked){const v=VD.find(m=>m.id===D.svd);if(v)x.vdTemplates.push(JSON.parse(JSON.stringify(v)))}});
+  else if(t.id==="stRepo")store.set("ghRepo",t.value.trim());
+  else if(t.id==="stTok"&&!/^•+$/.test(t.value)){store.set("ghToken",t.value.trim());settingsView()}};
+ const msg=m=>{$("#stMsg").textContent=m};
+ $("#stLvCopy").onclick=()=>upd(x=>{x.levelMap=store.get("levelMap",{});x.levelNames=store.get("levelNames",[]);if(!Object.keys(x.levelMap).length)delete x.levelMap;if(!x.levelNames.length)delete x.levelNames});
+ $("#stLvClear").onclick=()=>upd(x=>{delete x.levelMap;delete x.levelNames});
+ $("#stIcons").onclick=()=>upd(x=>{x.icons=ICONS.map(o=>({w:o.w,i:o.i}))});
+ if($("#stIconsClr"))$("#stIconsClr").onclick=()=>upd(x=>{delete x.icons});
+ $("#stPinSet").onclick=async()=>{const v=$("#stPin").value.trim();if(v.length<4){alert("Use at least 4 numbers or letters.");return}const h=await sha(v);sessionStorage.setItem("m4u-unlocked",h);upd(x=>{x.pin=h})};
+ if($("#stLock"))$("#stLock").onclick=()=>{sessionStorage.removeItem("m4u-unlocked");settingsView()};
+ $("#stDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([siteFile(draft())],{type:"text/javascript"}));a.download="site.js";a.click()};
+ if($("#stUndo"))$("#stUndo").onclick=()=>{try{localStorage.removeItem("m4u-siteDraft")}catch(e){}location.reload()};
+ $("#stPub").onclick=async()=>{msg("Publishing…");try{await ghPublish(draft());msg("✅ Published. Other devices get it in about a minute (refresh the page).")}catch(e){msg("⚠️ "+e.message)}};
+}
 function route(){
  if(shareOpen())return;
  const h=location.hash.slice(1)||"home";
- RUN=null;
- if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else if(h==="home")homeView();else if(h==="directions")vdView();else printView();
+ RUN=null;V().onchange=null;
+ if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else if(h==="home")homeView();else if(h==="directions")vdView();else if(h==="settings")settingsView();else printView();
  window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{
+ {const vx=e.target.closest("[data-vdex]");if(vx){const d=(SITE.vdTemplates||[])[+vx.dataset.vdex];if(d){VC=JSON.parse(JSON.stringify(Object.assign({},d,{id:""})));saveVC()}}}
  const pm=$("#pim");
  if(e.target===pm){pm.classList.remove("on");drawPagesSafe();return}
  if(e.target===$("#mm")){mmClose();return}
@@ -1401,7 +1489,7 @@ document.addEventListener("change",e=>{
  if(t.id==="key"){S.key=t.checked;save();drawPages();return}
  if(t.id==="mark"){S.mark=t.value;save();drawPages();return}
  if(t.id==="limit"){S.limit=+t.value;save();drawPages();return}
- if(t.id==="vdtpl"&&t.value!==""){const tp=DIR_TEMPLATES[+t.value];VC.title=tp[0];VC.steps=tp[1].map(x=>({icon:"",text:x}));saveVC();vdView();return}
+ if(t.id==="vdtpl"&&t.value!==""){const tp=DIR_TEMPLATES[+t.value];VC.title=tp[0];VC.steps=tp[2]?JSON.parse(JSON.stringify(tp[2].steps)):tp[1].map(x=>({icon:"",text:x}));if(tp[2]&&tp[2].opts)VC.opts=Object.assign({},VC.opts,tp[2].opts);saveVC();vdView();return}
  if(t.id==="vdlive"){$("#vdpv").contentEditable=t.checked;if(!t.checked)vdDraw();return}
  if(t.id==="live"){$("#pages").contentEditable=t.checked;$("#livenote").hidden=!t.checked;if(!t.checked)drawPages();return}
  if(t.id==="thm"){S.th=t.checked;save();drawPages();return}

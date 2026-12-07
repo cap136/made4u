@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="14" y="6" width="34" height="44" rx="4" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="8" y="12" width="34" height="44" rx="4" fill="#ffcf3f" stroke="#1d1626" stroke-width="3"/><path d="M15 26h20M15 34h14M15 42h18" stroke="#1d1626" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="9" fill="#ff6b4a" stroke="#1d1626" stroke-width="3"/><path d="M42 46l3 3 5-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
   <div><h1>made<span>4</span>u</h1><p>One activity in, every learner's version out. Pick an activity, pick the worksheet profiles, print.</p></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="https://cap136.github.io/teacher_dash/hubs/adapt/index.html" target="_blank" rel="noopener" title="Visual Directions and the rest of Adapt, in Teacher Dash">Visual Directions ↗</a><a href="#help">How it works</a></nav>
+ <nav class="tabs" id="tabs"><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#directions">Visual Directions</a><a href="#help">How it works</a></nav>
 </header>
 
 <style>
@@ -179,6 +179,32 @@ textarea{min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:14p
 .mcard{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0;font-weight:800}.mcard small{display:block;font-weight:600;color:var(--mute)}
 details.more{border:2px solid var(--soft);border-radius:14px;padding:8px 14px;margin-top:10px}details.more summary{font-family:Fredoka,sans-serif;font-size:19px;cursor:pointer;min-height:40px;display:flex;align-items:center}
 .lvtag{display:inline-block;background:var(--yel);color:#1d1626;border-radius:8px;padding:0 6px;font-size:12px;font-weight:900;margin-left:4px}
+/* visual directions (same as Teacher Dash > Adapt) */
+.step-row{display:flex;gap:6px;align-items:center;margin:6px 0}.step-row input{flex:1;min-height:40px}
+.ic-btn{width:48px;height:44px;display:grid;place-items:center;font-size:1.5em;padding:0;border:2px solid var(--line);border-radius:10px;background:#fff;flex:none}.ic-btn img{max-width:38px;max-height:38px;object-fit:contain}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-height:30vh;overflow:auto}.pk-grid button{height:52px;display:grid;place-items:center;font-size:1.6em;padding:0;border:2px solid var(--soft);border-radius:10px;background:#fff}.pk-grid img{max-width:42px;max-height:42px;object-fit:contain}
+#camVid{width:100%;border-radius:12px;background:#000;max-height:50vh}.cam-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cam-strip img{height:60px;border-radius:8px}
+.vd{color:#1d1d1d}.d-title{text-align:center;font-size:1.7em;margin:0 0 .6em;font-family:inherit}
+.d-step{background:#fff;border:3px solid #333;border-radius:16px;padding:.6em;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;break-inside:avoid}
+.d-ic{line-height:1}.d-ic img{object-fit:contain;display:block}
+.ds-S{--dt:16px}.ds-S .d-ic{font-size:44px}.ds-S .d-ic img{height:60px;width:60px}.ds-M{--dt:22px}.ds-M .d-ic{font-size:70px}.ds-M .d-ic img{height:96px;width:96px}.ds-L{--dt:30px}.ds-L .d-ic{font-size:110px}.ds-L .d-ic img{height:150px;width:150px}
+.d-txt{font-size:calc(var(--dt,22px)*var(--ts,1));font-weight:700;line-height:1.2}
+.d-num{position:absolute;top:.3em;left:.45em;display:flex;font-size:calc(var(--dt,22px)*.75*var(--ns,1))}
+.d-bx{position:absolute;top:.4em;right:.4em;display:flex;line-height:1;font-size:calc(var(--dt,22px)*.9)}.d-bx .bx{margin:0}.d-bx.dm-S{font-size:calc(var(--dt,22px)*.65)}.d-bx.dm-L{font-size:calc(var(--dt,22px)*1.35)}.d-bx.dm-XL{font-size:calc(var(--dt,22px)*2)}
+.d-list{display:flex;flex-direction:column;gap:.6em}.d-list .d-step{flex-direction:row;justify-content:flex-start;gap:1em;padding:.5em 1.2em;text-align:left}.d-list .d-num{position:static}.d-list .d-bx{position:relative;top:auto;right:auto;margin-left:auto;order:9}
+.d-strip{display:flex;align-items:stretch;gap:.4em;flex-wrap:wrap;justify-content:center}.d-strip .d-step{flex:1;min-width:120px;max-width:220px}
+.d-arrow{display:flex;align-items:center;font-size:1.8em;opacity:.6}
+.d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.7em}
+.d-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.d-cards .d-step{border:2px dashed #777;border-radius:0;aspect-ratio:1;margin:0}
+.d-ft{display:flex;gap:.6em;align-items:stretch;justify-content:center}.d-ftcol{flex:1;display:flex;flex-direction:column;max-width:320px}.d-ftcol .d-step{flex:1;border-radius:0 0 16px 16px}.d-ftlab{text-align:center;font-weight:700;font-size:1.6em;background:#333;color:#fff;border-radius:14px 14px 0 0;padding:.2em}
+.d-step.done{opacity:.45}.d-step.done .d-bx::after{content:'✓';position:absolute;inset:-.25em 0 0 .1em;font-size:1.2em;color:#2a9d4b;font-weight:700}.d-step.done .d-txt{text-decoration:line-through}
+.d-one{display:flex;justify-content:center}.d-one .d-step{min-width:min(420px,90%);padding:1.5em}
+#vdsc{position:fixed;inset:0;background:#fff;color:#111;z-index:10000;display:none;overflow:auto;padding:16px 24px}#vdsc.on{display:block}#vdsc .d-step{cursor:pointer;user-select:none}
+.vdsc-top{display:flex;justify-content:flex-end}.sc-nav{display:flex;align-items:center;justify-content:center;gap:1em;margin-top:1.5em}
+.vdots{display:flex;gap:.35em}.vdots i{width:.8em;height:.8em;border-radius:50%;background:#ccd}.vdots i.on{background:var(--plum)}
+.sc-done{text-align:center;font-size:2em;font-weight:900;margin-top:1em}
+.vdpage{font-size:18px}
+@media print{#vdsc{display:none!important}}
 html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;cursor:copy}
 @page{size:letter;margin:.45in}
 @media print{
@@ -261,6 +287,7 @@ html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;c
 .qimg{display:block;max-width:100%;border-radius:4px}.fz-m .qimg{max-width:75%}.fz-l .qimg{max-width:90%}
 .tk img.ci{max-height:2.6em;max-width:6em;border-radius:4px;vertical-align:middle}.pc .tk img.ci{max-height:1.9in;max-width:100%}.glue .tk img.ci{max-height:2em}.piece img.ci{max-height:1.1in;max-width:100%}
 </style>
+<div id="vdsc" role="dialog" aria-modal="true" aria-label="Directions on screen"><div class="vdsc-top"><button class="btn gh sm" type="button" id="vdscx">✕ Close</button></div><div id="vdscb"></div></div>
 <div class="modal" id="mm" role="dialog" aria-modal="true" aria-label="ABLLS-R adapt menu"><div class="mbox" style="max-width:720px"></div></div>
 <div class="modal" id="pim" role="dialog" aria-modal="true" aria-labelledby="pih"><div class="mbox"><h2 id="pih">Add a picture</h2><p class="note" id="pik"></p><div class="prev" id="piprev"></div><div class="row"><label class="btn fileb">Choose picture<input type="file" accept="image/*" id="pifile"></label><button class="btn gh" data-a="pirm">Remove</button><button class="btn alt" data-a="piclose">Done</button></div><h3 style="margin:12px 0 4px">📁 From my Visuals Album</h3><div id="pialb"><p class="note">Loading your album…</p></div><div class="row" style="margin-top:6px"><button class="btn gh" data-a="pimatch">✨ Match every word on these pages from my album</button></div><p class="note" id="pimsg">This picture will show everywhere this word appears, in every version. Pictures stay on this device.</p></div></div>
 
@@ -605,7 +632,7 @@ function printView(){
  <div class="ainfo">${esc(TYPES[a.type]||a.type)} · ${N.items.length} items${a.std?" · "+esc(a.std):""}<div style="margin-top:4px">${domTags(a)}</div></div>
  <h2><i>2</i>Versions to print</h2>
  ${grp("preset","Ready-made levels")}${grp("profile","My profiles")}${grp("student","Students")}
- <div class="row" style="margin-top:4px"><a class="btn gh sm" href="#profiles" style="text-decoration:none;display:inline-flex;align-items:center">+ New profile or student</a><button class="btn gh sm" data-a="amenu">🎯 ABLLS-R adapt menu</button></div>
+ <div class="row" style="margin-top:4px"><a class="btn gh sm" href="#profiles" style="text-decoration:none;display:inline-flex;align-items:center">+ New profile or student</a><button class="btn gh sm" data-a="amenu">🎯 ABLLS-R adapt menu</button><button class="btn gh sm" data-a="lvedit">⚙️ Levels</button></div>
  <h2><i>3</i>Options</h2>
  <label class="chk"><input type="checkbox" id="key" ${S.key?"checked":""}> Add an answer key for each version</label>
  <label style="display:block;margin:6px 0"><span style="font-weight:900">Version mark on each page</span><select id="mark"><option value="symbol" ${S.mark==="symbol"?"selected":""}>Small symbol (students can't tell the level)</option><option value="name" ${S.mark==="name"?"selected":""}>Profile name</option><option value="none" ${S.mark==="none"?"selected":""}>None</option></select></label>
@@ -634,7 +661,7 @@ function activitiesView(){
  <div id="imp"></div>
  <label style="display:block;max-width:420px;margin-bottom:8px"><span class="note" style="display:block;margin:0 0 4px">Search</span><input type="text" id="q" value="${esc(S.q||"")}" placeholder="Search titles and standards"></label>
  <div class="note" style="margin-bottom:4px">Filter by ABLLS-R domain (pick more than one):</div><div class="chips" style="margin-bottom:14px">${used.map(d=>`<button class="chip" data-f="${d}" aria-pressed="${f.includes(d)}">${d}: ${esc(M4U.domains[d]||"")}</button>`).join("")}</div>
- <div class="grid">${L.map(a=>`<article class="card ac"><h3>${esc(a.title)}</h3><p>${esc(TYPES[a.type]||a.type)} · ${a.type==="pages"?(a.pages||[]).length+" pages":(a.items||[]).length+" items"}${a.src==="mine"?" · Mine":a.src==="pdf"?" · From a PDF":""}</p><p>${esc(a.std||"")}</p><div>${domTags(a)}</div><div class="row">${a.type==="pages"?"":`<button class="btn sm" data-use="${esc(a.id)}">Print versions</button>`}<button class="btn pl sm" data-play="${esc(a.id)}">Play</button>${a.src==="pdf"?`${a.type==="pages"?"":`<button class="btn gh sm" data-pedit2="${esc(a.id)}">Edit</button>`}<button class="btn gh sm" data-pdel2="${esc(a.id)}">Delete</button>`:a.src==="mine"?`<button class="btn gh sm" data-edit="${esc(a.id)}">Edit</button><button class="btn gh sm" data-del="${esc(a.id)}">Delete</button>`:`<button class="btn gh sm" data-dup="${esc(a.id)}">Copy and edit</button>`}</div></article>`).join("")||`<p class="empty">No activities match.</p>`}</div></div>`;
+ <div class="grid">${L.map(a=>`<article class="card ac"><h3>${esc(a.title)}</h3><p>${esc(TYPES[a.type]||a.type)} · ${a.type==="pages"?(a.pages||[]).length+" pages":(a.items||[]).length+" items"}${a.src==="mine"?" · Mine":a.src==="pdf"?" · From a PDF":""}</p><p>${esc(a.std||"")}</p><div>${domTags(a)}</div><div class="row">${a.type==="pages"?"":`<button class="btn sm" data-use="${esc(a.id)}">Print versions</button>`}<button class="btn pl sm" data-play="${esc(a.id)}">Play</button>${a.src==="pdf"?`${a.type==="pages"?"":`<button class="btn gh sm" data-pedit2="${esc(a.id)}">Edit</button>`}<button class="btn gh sm" data-pdel2="${esc(a.id)}">Delete</button>`:a.src==="mine"?`<button class="btn gh sm" data-edit="${esc(a.id)}">Edit</button><button class="btn gh sm" data-ashare="${esc(a.id)}">🔗 Share</button><button class="btn gh sm" data-del="${esc(a.id)}">Delete</button>`:`<button class="btn gh sm" data-dup="${esc(a.id)}">Copy and edit</button>`}</div></article>`).join("")||`<p class="empty">No activities match.</p>`}</div></div>`;
 }
 
 const FMT={
@@ -755,7 +782,7 @@ function profEdit(p,kind){
  <details class="more" ${Object.values(PE.levels).some(Boolean)?"open":""}><summary>🎯 ABLLS-R levels</summary>
  <p class="note" style="margin:2px 0 6px">When an activity's skill area has a level here, that level's adaptations are added automatically. Domain score: under 40% = 1 · 40–79% = 2 · 80%+ = 3.</p>
  ${Object.entries(ABLLS_MENU).map(([d,m])=>`<div class="lvrow"><div><b>${d} · ${esc(m[0])}</b><div class="note" style="margin:0">${esc(m[1])}</div></div><div class="seg" data-lv="${d}">${[["","–"]].concat(LEVELS.map(l=>[l[0],l[0]+" "+l[1]])).map(([v,t])=>`<button type="button" data-lvv="${v}" class="${String(PE.levels[d]||"")===v?"on":""}">${t}</button>`).join("")}</div><input type="number" min="0" max="100" placeholder="%" data-lvp="${d}" aria-label="${esc(m[0])} domain percent"></div>`).join("")}
- <div class="row"><button class="btn gh sm" type="button" data-a="lvedit">See what each level changes</button></div></details>
+ <div class="row"><button class="btn gh sm" type="button" data-a="lvedit">⚙️ Change what each level does</button></div></details>
  <details class="more" ${PE.src==="student"||PE.theme?"open":""}><summary>🎨 Theme, first name and interests</summary>
  <div class="two"><label><span>First name for name tracing (optional)</span><input type="text" id="p-first" value="${esc(PE.first||"")}"></label>
  <label><span>Interests, e.g. trains, dinosaurs</span><input type="text" id="p-int" value="${esc(PE.interests||"")}"></label></div>
@@ -792,11 +819,37 @@ function abllsMenu(){
  const close=()=>{m.classList.remove("on")};
  m.classList.add("on");draw();
 }
+/* what each level changes: editable, same as Teacher Dash > Adapt */
+const LV_DEF={};Object.entries(ABLLS_MENU).forEach(([d,v])=>LV_DEF[d]=JSON.parse(JSON.stringify(v[2])));
+const LV_NAMES_DEF=JSON.parse(JSON.stringify(LEVELS));
+function applyLevels(){const m=store.get("levelMap",{}),nm=store.get("levelNames",[]);Object.keys(ABLLS_MENU).forEach(d=>{ABLLS_MENU[d][2]=JSON.parse(JSON.stringify(LV_DEF[d]));Object.entries(m[d]||{}).forEach(([l,ids])=>{ABLLS_MENU[d][2][+l-1]=ids.filter(id=>CARDS[id])})});
+ LEVELS.forEach((x,i)=>{const n=nm[i];x[1]=n&&n.name||LV_NAMES_DEF[i][1];x[2]=n&&n.about||LV_NAMES_DEF[i][2]})}
+applyLevels();
+const GRP_NAMES={size:"Print size",perPage:"Items per page",maxChoices:"Choices shown",answerCue:"Answer cue",sortColor:"Sorting colors",response:"Answer by",space:"Answer space",wordBank:"Word bank",numSupport:"Number supports",autoHL:"Highlight key words",dirIcons:"Picture directions",spacing:"Spacing",boxes:"Boxes",checks:"Done boxes",breakCard:"Break reminders"};
+const GROUPS=(()=>{const g={};Object.entries(CARDS).forEach(([id,c])=>{const k=Object.keys(c[2])[0];(g[k]=g[k]||[]).push(id)});return g})();
 function levelsInfo(){
- const m=$("#mm");const box=m.firstElementChild;
- box.innerHTML=`<h2 style="font-size:22px">What each level changes</h2><div style="max-height:60vh;overflow:auto">${Object.entries(ABLLS_MENU).map(([d,v])=>`<h3 style="font-size:17px;margin:10px 0 4px">${d} · ${esc(v[0])}</h3>${LEVELS.map((L,i)=>`<p class="note" style="margin:2px 0"><b>${L[0]} ${L[1]}:</b> ${cardIds(d,i+1).map(id=>esc(CARDS[id][0])).join(", ")}</p>`).join("")}`).join("")}</div><div class="row"><button class="btn" type="button" id="lvX">Close</button></div>`;
- m.classList.add("on");$("#lvX").onclick=()=>m.classList.remove("on");
-}
+ let dom=Object.keys(ABLLS_MENU)[0],lvl=1;const b=mmOpen("");
+ const changed=(d,l)=>!!((store.get("levelMap",{}))[d]||{})[l];
+ const draw=()=>{const ids=new Set(ABLLS_MENU[dom][2][lvl-1]);
+  b.innerHTML=`<h2 style="font-size:22px">⚙️ What the levels do</h2><p class="note">Pick a skill area and a level, then choose what that level changes on the page. Profiles with that level, and the 🎯 ABLLS-R adapt menu, use your choices.</p>
+  <b>Skill area</b><div class="seg" id="lD">${Object.entries(ABLLS_MENU).map(([k,v])=>`<button type="button" data-v="${k}" class="${k===dom?"on":""}">${k} · ${esc(v[0])}${[1,2,3].some(l=>changed(k,l))?" ✎":""}</button>`).join("")}</div>
+  <b style="display:block;margin-top:8px">Level</b><div class="seg" id="lL">${LEVELS.map(([n,t])=>`<button type="button" data-v="${n}" class="${+n===lvl?"on":""}">${n} · ${esc(t)}${changed(dom,+n)?" ✎":""}</button>`).join("")}</div>
+  <div class="two" style="margin-top:8px"><label><span style="font-weight:900">Level ${lvl} name</span><input type="text" id="lNm" value="${esc(LEVELS[lvl-1][1])}"></label><label><span style="font-weight:900">What it means</span><input type="text" id="lAb" value="${esc(LEVELS[lvl-1][2])}"></label></div>
+  <div style="max-height:42vh;overflow:auto;margin-top:8px">${Object.entries(GROUPS).map(([k,list])=>{const on=list.find(id=>ids.has(id));
+   return list.length>1?`<div class="fld"><label>${esc(GRP_NAMES[k]||k)}</label><div class="seg" data-g="${k}"><button type="button" data-id="" class="${on?"":"on"}">Leave as is</button>${list.map(id=>`<button type="button" data-id="${id}" class="${ids.has(id)?"on":""}" title="${esc(CARDS[id][1]||"")}">${esc(CARDS[id][0])}</button>`).join("")}</div></div>`
+   :`<label class="chk"><input type="checkbox" data-one="${list[0]}" ${on?"checked":""}> ${esc(CARDS[list[0]][0])}</label>`}).join("")}</div>
+  <div class="row"><button class="btn" type="button" id="lDone">✅ Done</button><button class="btn gh" type="button" id="lReset">↺ Put this level back</button><button class="btn gh" type="button" id="lAll">↺ Put all levels back</button></div>`;
+  const put=s2=>{const m=store.get("levelMap",{});m[dom]=m[dom]||{};m[dom][lvl]=[...s2];store.set("levelMap",m);applyLevels()};
+  $("#lD").onclick=e=>{const x=e.target.closest("button");if(x){dom=x.dataset.v;draw()}};
+  $("#lL").onclick=e=>{const x=e.target.closest("button");if(x){lvl=+x.dataset.v;draw()}};
+  b.querySelectorAll("[data-g]").forEach(g=>g.onclick=e=>{const x=e.target.closest("[data-id]");if(!x)return;const s2=new Set(ABLLS_MENU[dom][2][lvl-1]);GROUPS[g.dataset.g].forEach(id=>s2.delete(id));if(x.dataset.id)s2.add(x.dataset.id);put(s2);draw()});
+  b.querySelectorAll("[data-one]").forEach(c=>c.onchange=()=>{const s2=new Set(ABLLS_MENU[dom][2][lvl-1]);c.checked?s2.add(c.dataset.one):s2.delete(c.dataset.one);put(s2);draw()});
+  const nm=()=>{const L=store.get("levelNames",[]);L[lvl-1]={name:$("#lNm").value.trim(),about:$("#lAb").value.trim()};store.set("levelNames",L);applyLevels()};
+  $("#lNm").onchange=()=>{nm();draw()};$("#lAb").onchange=nm;
+  $("#lReset").onclick=()=>{const m=store.get("levelMap",{});if(m[dom])delete m[dom][lvl];store.set("levelMap",m);applyLevels();draw()};
+  $("#lAll").onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Tap again to reset all";return}store.set("levelMap",{});store.set("levelNames",[]);applyLevels();draw()};
+  $("#lDone").onclick=()=>{mmClose();if($("#pages"))drawPages()}};
+ draw()}
 
 function helpView(){
  tabs("help");
@@ -804,6 +857,7 @@ function helpView(){
  <ol style="font-weight:700;line-height:1.7;max-width:70ch"><li><b>Pick an activity</b> from the starter bank, or make your own under Activities. You type the question, the right answer and some wrong answers once.</li><li><b>Pick the versions.</b> Each worksheet profile sets four things: number of choices (cognitive and receptive), pictures or words (reading and language), how the student answers (fine motor: point, cut and glue, circle, trace, write), and print size and items per page (visual and attention).</li><li><b>Print.</b> Every version prints in one go, each with its own answer key if you want. A small symbol on each page tells you which version it is without labeling the student.</li></ol>
  <p style="font-weight:700;max-width:70ch"><b>Play on screen:</b> any activity can be done digitally with the student's profile. Students tap answers, drag items into groups, tap objects to count, and build words from letter tiles (or type them at the most independent level). Student mode hides the teacher buttons and lets them try again, scoring first tries. Use "+ PDF to write on" to let students write, draw and highlight right on a worksheet, and save the finished pages to their session.</p>
  <p style="font-weight:700;max-width:70ch"><b>Sessions:</b> make a session for a student and a day, add activities, then run them on screen (the student taps, you mark the prompt level: independent, gestural, verbal, model or physical) or print the packet with a data sheet and enter the paper scores after. Each session has a printable report and a CSV export, and each student has a progress view over time.</p>
+ <p style="font-weight:700;max-width:70ch"><b>Visual Directions:</b> build step-by-step directions with pictures (templates, your icon bank, or snap photos of each step), pick a layout (list, strip, grid, First-Then, one at a time or cut-out cards), then print, show on screen for students to check off, or share a link.</p>
  <p style="font-weight:700;max-width:70ch"><b>More ways to adapt:</b> every profile has the same options as Teacher Dash &gt; Adapt: number supports (dots, ten frames, tally marks), item number styles, check box and letter box answers, answer lines and boxes, cut and paste choices, sorting colors, done boxes, break and all done boxes, highlighted key words, name tracing, fonts, paper color and themes. Give a profile ABLLS-R levels and each activity adapts to the level for its skill area, or use the 🎯 ABLLS-R adapt menu on the Print tab.</p>
  <p style="font-weight:700;max-width:70ch">Use the ABLLS-R helper on the Profiles tab to get a suggested starting profile from domain scores, then save it for a student.</p>
  <p style="font-weight:700;max-width:70ch">Pictures: the starter bank uses built-in picture symbols. Turn on picture mode on the Print tab and tap any word to use your own photo or picture symbol instead. It updates every version.</p></div>
@@ -1078,20 +1132,147 @@ function drawPrev(){$("#piprev").innerHTML=PICS[PK]?`<img src="${PICS[PK]}" alt=
 function loadPic(f){if(window.TDAlbum)TDAlbum.add(f,{name:PK,from:"made4u"}).catch(()=>{});const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=360,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);PICS[PK]=c.toDataURL("image/jpeg",.84);if(!store.set("pics",PICS)){delete PICS[PK];$("#pimsg").textContent="This device is out of picture space. Remove some pictures and try again."}drawPrev()};im.onerror=()=>{$("#pimsg").textContent="That file couldn't be opened as a picture."};im.src=r.result};r.readAsDataURL(f)}
 
 /* ---------- routing and events ---------- */
+/* ---------- Visual Directions (same builder as Teacher Dash > Adapt) ---------- */
+const DEFAULT_ICONS=[["raise hand","✋"],["turn in","📥"],["hand in","📥"],["line up","🚶"],["wash","🧼"],["write","✏️"],["trace","✍️"],["read","📖"],["cut","✂️"],["glue","🧴"],["color","🖍️"],["circle","⭕"],["draw","🎨"],["name","🏷️"],["count","🔢"],["add","➕"],["subtract","➖"],["match","🔗"],["listen","👂"],["look","👀"],["point","👉"],["touch","👆"],["sit","🪑"],["quiet","🤫"],["wait","⏳"],["clean","🧹"],["check","✅"],["finish","🏁"],["done","🏁"],["break","🛋️"],["ask","🙋"],["help","🙋"],["get","🎒"],["backpack","🎒"],["folder","📂"],["open","📂"],["think","💭"],["say","🗣️"],["talk","🗣️"],["sort","🗂️"],["choose","👆"],["pick","👆"],["fold","📄"],["paper","📄"],["timer","⏲️"],["eat","🍎"],["snack","🍎"],["lunch","🥪"],["drink","🥤"],["bathroom","🚻"],["toilet","🚽"],["flush","🚽"],["water","🚰"],["soap","🧼"],["rinse","💦"],["dry","🧻"],["scrub","🙌"],["computer","💻"],["ipad","📱"],["tablet","📱"],["put","📦"],["walk","🚶"],["hands","🙌"],["pencil","✏️"],["book","📖"],["math","🔢"],["spell","🔤"],["letter","🔤"],["word","🔤"],["picture","🖼️"],["clap","👏"],["breathe","🌬️"],["calm","😌"],["stop","🛑"],["play","🧸"],["coat","🧥"],["shoes","👟"],["bus","🚌"],["home","🏠"],["music","🎵"],["do the work","📝"],["work","📝"],["task","📝"],["hang","🪝"],["go","➡️"]];
+const DIR_TEMPLATES=[
+ ["Worksheet routine",["Write your name","Read the directions","Do the work","Check your work","Turn in your work"]],
+ ["Independent work",["Get your folder","Do 3 tasks","Raise hand for help","Put folder away","Choose a break"]],
+ ["Cut & glue",["Cut on the lines","Put the pieces in order","Glue them down","Clean up scraps"]],
+ ["Wash hands",["Turn on the water","Wet your hands","Get soap","Scrub 20 seconds","Rinse","Dry your hands"]],
+ ["Arrival",["Hang up backpack","Put folder in the bin","Eat breakfast","Read a book"]],
+ ["Calm down",["Stop","Breathe 5 times","Count to 10","Choose a calm tool","Go back to work"]],
+ ["Bathroom",["Go to the bathroom","Use the toilet","Flush","Wash hands","Walk back to class"]]
+];
+const EXTRA_EMOJI="😀 😊 😢 😡 😴 🤔 👍 👎 👋 ✋ 🙌 👏 🧠 ❤️ ⭐ 🌟 ✅ ❌ ⚠️ 🛑 🟢 🔴 🟡 🔵 ⏰ 📅 🏫 🏠 🚌 🚗 🍽️ 🥪 🥤 🧃 🎵 🎧 📚 📝 🧩 🎲 🧸 ⚽ 🏀 🛝 🌳 ☀️ 🌧️ ❄️ 🧥 👟 🎒 🧻 🚽 🪥 💤 🔇 🔊 👩‍🏫 👨‍🏫 💬 ✨ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣".split(" ");
+const DIR_OPTS={textSize:"M",numSize:"M",checkStyle:"box",checkSize:"M",numStyle:"circle",layout:"list",size:"M",textPos:"below",font:"andika",numbers:true,checks:true};
+const DIR_UI=[
+ ["layout","Layout","seg",[["list","List"],["strip","Strip"],["grid","Grid"],["firstthen","First-Then"],["one","One at a time"],["cards","Cut-out cards"]]],
+ ["size","Picture & card size","seg",[["S","Small"],["M","Medium"],["L","Large"]]],
+ ["textSize","Text size","seg",SIZES],
+ ["numSize","Number size","seg",SIZES],
+ ["numbers","Number the steps","chk"],
+ ["numStyle","Step numbers look like","seg",[["plain","1."],["big","Big 1"],["circle","● Circle"],["outline","○ Outline"],["square","□ Square"],["letter","A."],["none","None"]]],
+ ["textPos","Words","seg",[["below","Below"],["above","Above"],["none","Pictures only"]]],
+ ["font","Font","seg",[["andika","Print a"],["atkinson","Clear"],["lexend","Lexend"],["comic","Comic"]]],
+ ["checks","Check-off boxes","chk"],
+ ["checkStyle","Check box looks like","seg",DMARKS],
+ ["checkSize","Check box size","seg",SIZES]
+];
+let VD=store.get("vdirs",[]),ICONS=store.get("icons",null)||DEFAULT_ICONS.map(([w,i])=>({w,i}));
+const blankVD=sample=>{const d={id:"",title:"",steps:[{icon:"",text:""},{icon:"",text:""},{icon:"",text:""}],opts:Object.assign({},DIR_OPTS)};if(sample){d.title="Independent Work";d.steps=DIR_TEMPLATES[1][1].map(t=>({icon:"",text:t}))}return d};
+let VC=store.get("vdcur",null)||blankVD(true);
+const saveVC=()=>store.set("vdcur",VC);
+const isImg=v=>/^(https?:|data:)/.test(v||"");
+const iconH=ic=>!ic?"":isImg(ic)?`<img src="${esc(ic)}" alt="">`:`<span>${esc(ic)}</span>`;
+function iconFor(text){const t=" "+String(text||"").toLowerCase();let best=null;
+ for(const x of ICONS){if(!x.w||!x.i)continue;const m=t.match(new RegExp("[^a-z0-9]"+reEsc(x.w.toLowerCase())));if(m){const sc=[m.index,-x.w.length];if(!best||sc[0]<best.sc[0]||(sc[0]===best.sc[0]&&sc[1]<best.sc[1]))best={sc,i:x.i}}}
+ return best?best.i:""}
+const vdSteps=d=>(d.steps||[]).filter(s=>(s.text||"").trim()||s.icon);
+function dNum(n,st){if(st==="letter"){let t="",x=n;while(x>0){x--;t=String.fromCharCode(65+x%26)+t;x=Math.floor(x/26)}return `<span class="nb">${t}.</span>`}const c={circle:"circ",outline:"outl",square:"sq",big:"big"}[st];return c?`<span class="nb ${c}">${n}</span>`:`<span class="nb">${n}.</span>`}
+function stepCard(s,i,o,done){
+ const txt=o.textPos==="none"?"":`<div class="d-txt">${esc(s.text)}</div>`;
+ return `<div class="d-step ${done&&done.has(i)?"done":""}" data-di="${i}">${o.checks?`<span class="d-bx dm-${o.checkSize}">${markH(o.checkStyle)}</span>`:""}${o.numbers&&o.numStyle!=="none"?`<b class="d-num">${dNum(i+1,o.numStyle)}</b>`:""}${o.textPos==="above"?txt:""}<div class="d-ic">${iconH(s.icon||iconFor(s.text)||"⭐")}</div>${o.textPos!=="above"?txt:""}</div>`}
+function renderVD(doc,{screen=false,done=null,idx=0}={}){
+ const o=Object.assign({},DIR_OPTS,doc.opts);const st=vdSteps(doc);let body;
+ if(!st.length)body='<p class="empty">Add steps on the left.</p>';
+ else if(o.layout==="firstthen"){const labs=["First","Then","Next"];body=`<div class="d-ft">${st.slice(0,3).map((s,i)=>`<div class="d-ftcol"><div class="d-ftlab">${labs[i]}</div>${stepCard(s,i,o,done)}</div>`).join('<div class="d-arrow">➜</div>')}</div>`}
+ else if(o.layout==="one"&&screen){const i=Math.min(idx,st.length-1);body=`<div class="d-one">${stepCard(st[i],i,o,done)}</div><div class="sc-nav"><button class="btn gh" data-vnav="-1">◀ Back</button><span class="vdots">${st.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</span><button class="btn" data-vnav="1">Next ▶</button></div>`}
+ else{const lay=o.layout==="one"?"grid":o.layout;body=`<div class="d-${lay}">${st.map((s,i)=>stepCard(s,i,o,done)).join(lay==="strip"?'<div class="d-arrow">➜</div>':"")}</div>`}
+ return `<div class="vd ds-${o.size} ff-${o.font}" style="--ts:${TS[o.textSize]||1};--ns:${TS[o.numSize]||1}">${doc.title?`<h1 class="d-title">${esc(doc.title)}</h1>`:""}${body}</div>`}
+const vdPage=d=>`<section class="page vdpage">${renderVD(d)}<div class="foot"><span>made4u</span></div></section>`;
+function vdView(){
+ tabs("directions");
+ V().innerHTML=`<div class="tool"><aside class="ctl" aria-label="Directions">
+ <div class="row" style="margin-top:0"><button class="btn gh sm" data-a="vdnew">＋ New</button><button class="btn gh sm" data-a="vddup">⧉ Copy</button><button class="btn sm" data-a="vdsave">💾 Save</button></div>
+ <h2><i>1</i>Steps</h2>
+ <label><span style="font-weight:900">Title</span><input type="text" id="vdt" value="${esc(VC.title)}"></label>
+ <label style="display:block;margin:6px 0"><span style="font-weight:900">Start from a template</span><select id="vdtpl"><option value="">Choose a template…</option>${DIR_TEMPLATES.map((t,i)=>`<option value="${i}">${esc(t[0])}</option>`).join("")}</select></label>
+ <p class="note" style="margin:4px 0">Tap a picture to change it.</p><div id="vds"></div>
+ <div class="row"><button class="btn gh sm" data-a="vdadd">＋ Add step</button><button class="btn gh sm" data-a="vdsnap">📸 Snap steps</button></div>
+ <h2><i>2</i>Layout</h2><div id="vdo"></div>
+ <h2><i>3</i>Use it</h2>
+ <div class="row" style="margin-top:0"><button class="btn" data-a="vdprint">🖨️ Print</button><button class="btn pl" data-a="vdshow">📺 Show on screen</button><button class="btn gh" data-a="vdshare">🔗 Share link</button></div>
+ <label class="chk"><input type="checkbox" id="vdlive"> ✏️ Edit on the page (this print only)</label>
+ <h2 style="margin-top:18px">My directions</h2><div id="vdlib"></div>
+ <h2 style="margin-top:18px">Icon bank</h2><p class="note" style="margin:0 0 6px">When a step's words contain the word, it gets that picture.</p><div id="vdib"></div>
+ </aside><section aria-label="Preview"><div class="pages" id="vdpv"></div></section></div>`;
+ vdSteps0();buildOpts($("#vdo"),DIR_UI,()=>VC.opts,(k,v)=>{VC.opts[k]=v;vdChanged()});vdLib();vdIcons();vdDraw();
+}
+function vdSteps0(){$("#vds").innerHTML=VC.steps.map((s,i)=>`<div class="step-row" data-si="${i}"><button type="button" class="ic-btn" data-va="icon" title="Change picture">${iconH(s.icon||iconFor(s.text)||"⭐")}</button><input type="text" value="${esc(s.text)}" placeholder="Step ${i+1}" aria-label="Step ${i+1}"><button type="button" class="chip" data-va="up" title="Move up">↑</button><button type="button" class="chip" data-va="down" title="Move down">↓</button><button type="button" class="chip" data-va="del" title="Remove">✕</button></div>`).join("")}
+let vdT;function vdDraw(){clearTimeout(vdT);vdT=setTimeout(()=>{const p=$("#vdpv");if(p&&!$("#vdlive").checked)p.innerHTML=vdPage(VC)},100)}
+function vdChanged(){saveVC();vdDraw()}
+function vdLib(){const el=$("#vdlib");if(!el)return;el.innerHTML=VD.length?VD.map(d=>`<div class="srow" style="padding:4px 0;border-bottom:1px solid var(--soft)"><span style="font-weight:800">${esc(d.title||"Untitled")} <small class="note">${vdSteps(d).length} steps</small></span><span><button class="chip" data-vopen="${esc(d.id)}">Open</button><button class="chip" data-vdel="${esc(d.id)}">Delete</button></span></div>`).join(""):`<p class="note">Nothing saved yet. Use 💾 Save.</p>`}
+function vdIcons(){const el=$("#vdib");if(!el)return;el.innerHTML=`<div style="max-height:220px;overflow:auto">${ICONS.map((x,i)=>`<div class="step-row" data-ii="${i}"><button type="button" class="ic-btn" data-ia="pic">${iconH(x.i)||"＋"}</button><input type="text" value="${esc(x.w)}" aria-label="Word"><button type="button" class="chip" data-ia="del">✕</button></div>`).join("")}</div><div class="row"><button class="btn gh sm" data-a="icadd">＋ Add a word</button><button class="btn gh sm" data-a="icdef">↺ Defaults</button></div>`}
+const saveIcons=()=>{if(!store.set("icons",ICONS))alert("This device is out of picture space.")};
+function fileToIcon(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const m=260,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.84))};img.src=r.result};r.readAsDataURL(file)}
+function mmOpen(html){const m=$("#mm"),b=m.firstElementChild;b.innerHTML=html;m.classList.add("on");return b}
+function mmClose(){if(window._camStop)window._camStop();$("#mm").classList.remove("on")}
+function openPicker(cur,cb){
+ const b=mmOpen(`<h2 style="font-size:22px">Choose a picture</h2>
+  <div class="row"><input type="text" id="pkIn" placeholder="Paste an emoji or a picture link" value="${cur&&!cur.startsWith("data:")?esc(cur):""}" style="flex:1"><button class="btn" type="button" id="pkUse">Use</button></div>
+  <div class="row"><label class="btn gh fileb">📷 Upload<input type="file" accept="image/*" id="pkFile"></label><label class="btn gh fileb">📸 Take a picture<input type="file" accept="image/*" capture="environment" id="pkCam"></label><button class="btn gh" type="button" id="pkAuto">✨ Match from the words</button></div>
+  <h3 style="font-size:16px;margin:10px 0 4px">Your icon bank</h3><div class="pk-grid">${ICONS.filter(x=>x.i).map(x=>`<button type="button" data-ic="${esc(x.i)}" title="${esc(x.w)}">${iconH(x.i)}</button>`).join("")}</div>
+  <h3 style="font-size:16px;margin:10px 0 4px">More</h3><div class="pk-grid">${EXTRA_EMOJI.map(e=>`<button type="button" data-ic="${e}">${e}</button>`).join("")}</div>
+  <div class="row"><button class="btn gh" type="button" id="pkX">Cancel</button></div>`);
+ const done=v=>{mmClose();cb(v)};
+ $("#pkUse").onclick=()=>done($("#pkIn").value.trim());$("#pkAuto").onclick=()=>done("");$("#pkX").onclick=mmClose;
+ $("#pkFile").onchange=$("#pkCam").onchange=e=>{const f=e.target.files[0];if(f)fileToIcon(f,done)};
+ b.querySelectorAll(".pk-grid button").forEach(x=>x.onclick=()=>done(x.dataset.ic));
+}
+function snapSteps(){
+ const b=mmOpen(`<h2 style="font-size:22px">📸 Snap steps</h2><p class="note">Take a picture of each step, in order. Each photo becomes a new step. Type the words for each step after you're done.</p>
+  <video id="camVid" autoplay playsinline muted></video>
+  <div class="row"><button class="btn" type="button" id="camSnap">📸 Snap</button><button class="btn gh" type="button" id="camFlip">🔄 Flip camera</button><label class="btn gh fileb">🖼️ Phone camera / photo<input type="file" accept="image/*" capture="environment" id="camFile" multiple></label><button class="btn alt" type="button" id="camDone">✅ Done</button></div>
+  <div class="cam-strip" id="camStrip"></div><p class="note" id="camMsg"></p>`);
+ let facing="environment",stream=null;const vid=$("#camVid");
+ const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};window._camStop=()=>{stop();window._camStop=null};
+ const noCam=()=>{vid.hidden=true;$("#camSnap").hidden=true;$("#camFlip").hidden=true;$("#camMsg").textContent="No live camera here. Use “Phone camera / photo”."};
+ const start=async()=>{stop();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return noCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});vid.srcObject=stream}catch(e){noCam()}};
+ const add=u=>{VC.steps=VC.steps.filter(x=>(x.text||"").trim()||x.icon);VC.steps.push({icon:u,text:""});$("#camStrip").insertAdjacentHTML("beforeend",`<img src="${u}" alt="">`);vdSteps0();vdChanged()};
+ $("#camSnap").onclick=()=>{if(!vid.videoWidth)return;const m=320,sc=Math.min(1,m/Math.max(vid.videoWidth,vid.videoHeight));const c=document.createElement("canvas");c.width=Math.round(vid.videoWidth*sc);c.height=Math.round(vid.videoHeight*sc);c.getContext("2d").drawImage(vid,0,0,c.width,c.height);add(c.toDataURL("image/jpeg",.82))};
+ $("#camFlip").onclick=()=>{facing=facing==="environment"?"user":"environment";start()};
+ $("#camFile").onchange=e=>{[...e.target.files].forEach(f=>fileToIcon(f,add));e.target.value=""};
+ $("#camDone").onclick=()=>{mmClose();const em=[...document.querySelectorAll("#vds input")].find(i=>!i.value);if(em)em.focus()};
+ start();
+}
+/* show on screen: tap a step to check it off */
+let VSC=null;
+function vdScreen(doc){VSC={doc:JSON.parse(JSON.stringify(doc)),i:0,done:new Set()};$("#vdsc").classList.add("on");vdScDraw()}
+function vdScDraw(){const d=VSC.doc,o=Object.assign({},DIR_OPTS,d.opts),st=vdSteps(d),all=st.length&&VSC.done.size>=st.length;
+ $("#vdscb").innerHTML=renderVD(Object.assign({},d,{opts:Object.assign({},o,{size:o.layout==="one"?"L":o.size})}),{screen:true,done:VSC.done,idx:VSC.i})+(all?'<div class="sc-done">🎉 All done! 🎉</div>':"")}
+/* share links: #vd=... opens directions, #act=... saves an activity */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))};
+function shareLink(kind,obj){const d=JSON.parse(JSON.stringify(obj));delete d.id;delete d.src;const u=location.href.split("#")[0]+"#"+kind+"="+b64e(JSON.stringify(d));
+ const b=mmOpen(`<h2 style="font-size:22px">🔗 Share “${esc(obj.title||"Untitled")}”</h2><p class="note">${kind==="vd"?"Opens these directions on screen. Another teacher can save a copy.":"Another teacher can open it and add it to their activities."}</p><div class="row"><input type="text" readonly id="shu" value="${esc(u)}" style="flex:1"><button class="btn" type="button" id="shc">Copy</button></div>${u.length>6000?'<p class="note">This link is long because of uploaded pictures.</p>':""}<div class="row"><button class="btn gh" type="button" id="shx">Close</button></div>`);
+ $("#shc").onclick=e=>copy(u,e.target);$("#shx").onclick=mmClose}
+function shareOpen(){const m=location.hash.match(/^#(vd|act)=(.+)$/);if(!m)return false;let d;try{d=JSON.parse(b64d(m[2]))}catch(e){return false}
+ history.replaceState(null,"",location.pathname+location.search);
+ if(m[1]==="vd"){VC=Object.assign(blankVD(false),d,{id:""});saveVC();location.hash="directions";setTimeout(()=>vdScreen(VC),50);return true}
+ if(d&&d.type&&d.items){d.id="my-"+uid();MY.push(d);store.set("acts",MY);S.act=d.id;save();location.hash="print";setTimeout(()=>{const n=$("#pmsg");if(n)n.textContent=`Added “${d.title}” to your activities.`},80);return true}
+ return false}
+
 function route(){
+ if(shareOpen())return;
  const h=location.hash.slice(1)||"print";
  RUN=null;
- if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else printView();
+ if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else if(h==="directions")vdView();else printView();
  window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{
  const pm=$("#pim");
  if(e.target===pm){pm.classList.remove("on");drawPagesSafe();return}
- if(e.target===$("#mm")){$("#mm").classList.remove("on");return}
+ if(e.target===$("#mm")){mmClose();return}
  if(e.target.closest("#mm"))return;
  if(S.pic&&!e.target.closest(".modal")){const k=e.target.closest(".page [data-k]");if(k){openPic(k.dataset.k);return}}
+ if(e.target.closest("#vdsc")){const nv=e.target.closest("[data-vnav]");if(e.target.closest("#vdscx")){VSC=null;$("#vdsc").classList.remove("on");return}if(nv){const n=vdSteps(VSC.doc).length;VSC.i=Math.max(0,Math.min(n-1,VSC.i+ +nv.dataset.vnav));vdScDraw();return}const st=e.target.closest(".d-step");if(st&&VSC){const i=+st.dataset.di;VSC.done.has(i)?VSC.done.delete(i):VSC.done.add(i);const n=vdSteps(VSC.doc).length;if((VSC.doc.opts||{}).layout==="one"&&VSC.done.has(i)&&VSC.i<n-1)setTimeout(()=>{VSC.i++;vdScDraw()},350);vdScDraw()}return}
  const t=e.target.closest("button");if(!t)return;
  const d=t.dataset,a=d.a;
+ if(d.va){const r=t.closest("[data-si]"),i=+r.dataset.si,st=VC.steps;if(d.va==="icon")return openPicker(st[i].icon,v=>{st[i].icon=v;vdSteps0();vdChanged()});if(d.va==="del")st.splice(i,1);if(d.va==="up"&&i>0)[st[i-1],st[i]]=[st[i],st[i-1]];if(d.va==="down"&&i<st.length-1)[st[i+1],st[i]]=[st[i],st[i+1]];vdSteps0();vdChanged();return}
+ if(d.ia){const i=+t.closest("[data-ii]").dataset.ii;if(d.ia==="del"){ICONS.splice(i,1);saveIcons();vdIcons();vdSteps0();vdDraw();return}return openPicker(ICONS[i].i,v=>{ICONS[i].i=v;saveIcons();vdIcons();vdSteps0();vdDraw()})}
+ if(d.vopen){const x=VD.find(y=>y.id===d.vopen);if(x){VC=JSON.parse(JSON.stringify(x));saveVC();vdView()}return}
+ if(d.vdel){if(t.dataset.sure){VD=VD.filter(y=>y.id!==d.vdel);store.set("vdirs",VD);vdLib()}else{t.dataset.sure=1;t.textContent="Tap again"}return}
+ if(d.ashare){const x=MY.find(y=>y.id===d.ashare);if(x)shareLink("act",x);return}
  if(d.play){S.pa=d.play;save();location.hash="play";return}
  if(d.work!==undefined){workView(sesBy(location.hash.slice(3)),+d.work);return}
  if(d.cobj!==undefined){if(!t.classList.contains("on")){const n=document.querySelectorAll(".cobj.on").length+1;t.dataset.c=n;t.classList.add("on")}else{t.classList.remove("on");let k=0;document.querySelectorAll(".cobj.on").forEach(b=>b.dataset.c=++k)}return}
@@ -1122,6 +1303,16 @@ document.addEventListener("click",e=>{
  if(a==="print"){try{window.print()}catch(err){$("#pmsg").textContent="Printing is blocked in this preview. Open made4u from its GitHub link to print."}}
  else if(a==="shuffle"){S.seed=(S.seed||1)+1;save();drawPages()}
  else if(a==="newact")editView(null);
+ else if(a==="vdnew"){VC=blankVD(false);saveVC();vdView()}
+ else if(a==="vddup"){VC=JSON.parse(JSON.stringify(VC));VC.id="";VC.title=(VC.title||"Untitled")+" (copy)";saveVC();vdView()}
+ else if(a==="vdsave"){if(!VC.id)VC.id="vd-"+uid();VD=VD.filter(y=>y.id!==VC.id);VD.unshift(JSON.parse(JSON.stringify(VC)));if(!store.set("vdirs",VD)){alert("This device is out of space. Remove some pictures.");return}saveVC();vdLib();t.textContent="✓ Saved";setTimeout(()=>t.textContent="💾 Save",1500)}
+ else if(a==="vdadd"){VC.steps.push({icon:"",text:""});vdSteps0();saveVC();const L=document.querySelectorAll("#vds input");L[L.length-1].focus()}
+ else if(a==="vdsnap")snapSteps();
+ else if(a==="vdprint"){const pv=$("#vdpv");if($("#vdlive").checked){try{window.print()}catch(err){}}else{pv.innerHTML=vdPage(VC);try{window.print()}catch(err){}}}
+ else if(a==="vdshow")vdScreen(VC);
+ else if(a==="vdshare")shareLink("vd",VC);
+ else if(a==="icadd"){ICONS.unshift({w:"",i:""});saveIcons();vdIcons();const f=document.querySelector("#vdib input");if(f)f.focus()}
+ else if(a==="icdef"){if(t.dataset.sure){ICONS=DEFAULT_ICONS.map(([w,i])=>({w,i}));saveIcons();vdIcons();vdSteps0();vdDraw()}else{t.dataset.sure=1;t.textContent="Tap again to reset"}}
  else if(a==="playnow"){S.pa=S.act;save();location.hash="play"}
  else if(a==="playgo"){S.pa=$("#pa").value;S.pp=$("#pp").value;S.pstu=$("#pstu").checked;save();const a2=actBy(S.pa);if(a2.type==="pages")drawPlay(a2,null);else startPlay({a:a2,P:profBy(S.pp),s:null,stu:S.pstu})}
  else if(a==="playagain"){if(LAST)startPlay({a:LAST.a,P:LAST.P,s:null,stu:LAST.stu})}
@@ -1180,6 +1371,8 @@ document.addEventListener("change",e=>{
  if(t.id==="key"){S.key=t.checked;save();drawPages();return}
  if(t.id==="mark"){S.mark=t.value;save();drawPages();return}
  if(t.id==="limit"){S.limit=+t.value;save();drawPages();return}
+ if(t.id==="vdtpl"&&t.value!==""){const tp=DIR_TEMPLATES[+t.value];VC.title=tp[0];VC.steps=tp[1].map(x=>({icon:"",text:x}));saveVC();vdView();return}
+ if(t.id==="vdlive"){$("#vdpv").contentEditable=t.checked;if(!t.checked)vdDraw();return}
  if(t.id==="live"){$("#pages").contentEditable=t.checked;$("#livenote").hidden=!t.checked;if(!t.checked)drawPages();return}
  if(t.id==="thm"){S.th=t.checked;save();drawPages();return}
  if(t.id==="picm"){S.pic=t.checked;save();printView();return}
@@ -1192,6 +1385,9 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("input",e=>{
  const t=e.target;
+ if(t.id==="vdt"){VC.title=t.value;vdChanged();return}
+ if(t.closest&&t.closest("#vds")&&t.tagName==="INPUT"){const r=t.closest("[data-si]"),s2=VC.steps[+r.dataset.si];s2.text=t.value;r.querySelector(".ic-btn").innerHTML=iconH(s2.icon||iconFor(s2.text)||"⭐");vdChanged();return}
+ if(t.closest&&t.closest("#vdib")&&t.tagName==="INPUT"){ICONS[+t.closest("[data-ii]").dataset.ii].w=t.value.trim();saveIcons();vdDraw();return}
  if(t.id==="q"){S.q=t.value;save();const pos=t.selectionStart;activitiesView();const q=$("#q");q.focus();q.setSelectionRange(pos,pos);return}
  if(t.id==="snotes"){const s=sesBy(location.hash.slice(3));if(s){s.notes=t.value;saveSes()}return}
  if(t.dataset.ab){S.ab=Object.assign({},S.ab,{[t.dataset.ab]:t.value});save();drawSugg()}
@@ -1216,7 +1412,7 @@ document.addEventListener("submit",e=>{
   PROF=PROF.filter(x=>x.id!==PE.id);PROF.push(PE);store.set("profiles",PROF);if(!S.sel.includes(PE.id)){S.sel.push(PE.id);save()}profilesView();
  }
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="typed"){e.preventDefault();const b=document.querySelector('[data-a="typecheck"]');if(b)b.click();return}if(e.key==="Escape"&&$("#mm").classList.contains("on")){$("#mm").classList.remove("on");return}if(e.key==="Escape"&&$("#pim").classList.contains("on")){$("#pim").classList.remove("on");drawPagesSafe()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="typed"){e.preventDefault();const b=document.querySelector('[data-a="typecheck"]');if(b)b.click();return}if(e.key==="Escape"&&$("#mm").classList.contains("on")){mmClose();return}if(VSC&&e.key==="Escape"){VSC=null;$("#vdsc").classList.remove("on");return}if(VSC&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const n=vdSteps(VSC.doc).length;VSC.i=Math.max(0,Math.min(n-1,VSC.i+(e.key==="ArrowRight"?1:-1)));vdScDraw();return}if(e.key==="Escape"&&$("#pim").classList.contains("on")){$("#pim").classList.remove("on");drawPagesSafe()}});
 window.addEventListener("hashchange",route);
 window.addEventListener("resize",()=>{if(PD&&$("#stage"))drawRects()});
 idbAll().then(L=>{PDFA=L||[];route()});

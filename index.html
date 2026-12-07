@@ -36,13 +36,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .tabs a{color:#fff;text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
+.hcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;min-height:44px}
+.hcard:hover{border-color:var(--plum)}
+.hcard b{font-size:19px}.hcard span{font-weight:700;color:var(--mute);font-size:15px}
+.hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 0;padding:0;list-style:none;counter-reset:hs}
+.hsteps li{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;font-weight:700;counter-increment:hs}
+.hsteps li::before{content:counter(hs);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--yel);border:2px solid #1d1626;color:#1d1626;font-weight:900;margin-bottom:8px}
 </style>
 <header class="top">
  <div class="brand">
   <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="14" y="6" width="34" height="44" rx="4" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="8" y="12" width="34" height="44" rx="4" fill="#ffcf3f" stroke="#1d1626" stroke-width="3"/><path d="M15 26h20M15 34h14M15 42h18" stroke="#1d1626" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="9" fill="#ff6b4a" stroke="#1d1626" stroke-width="3"/><path d="M42 46l3 3 5-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
   <div><h1>made<span>4</span>u</h1><p>One activity in, every learner's version out. Pick an activity, pick the worksheet profiles, print.</p></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#directions">Visual Directions</a><a href="#help">How it works</a></nav>
+ <nav class="tabs" id="tabs"><a href="#home">Home</a><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#directions">Visual Directions</a><a href="#help">How it works</a></nav>
 </header>
 
 <style>
@@ -851,6 +859,24 @@ function levelsInfo(){
   $("#lDone").onclick=()=>{mmClose();if($("#pages"))drawPages()}};
  draw()}
 
+function homeView(){
+ tabs("home");
+ V().innerHTML=`<div class="sect"><h2>Welcome to made4u</h2>
+ <p style="font-weight:700;max-width:70ch">Type an activity once and print a version for every learner. Each version follows a worksheet profile: how many choices, pictures or words, how the student answers, and print size. Everything you make is saved in this browser.</p>
+ <h2 style="font-size:24px;margin-top:22px">Quick start</h2>
+ <ol class="hsteps"><li><b>Pick an activity.</b> Start with the starter bank on Print versions, or type your own under Activities.</li><li><b>Pick the versions.</b> Check the ready-made levels, or make a profile for a student under Profiles.</li><li><b>Print or play.</b> Print every version at once with answer keys, or have a student do it on screen under Play.</li></ol>
+ <div class="row" style="margin-top:16px"><a class="btn" href="#print">Start printing</a><a class="btn alt" href="#help">Read the full how-to</a></div></div>
+ <div class="sect"><h2 style="font-size:24px">Go to</h2><div class="hgrid">
+ <a class="hcard" href="#print"><b>🖨️ Print versions</b><span>One activity, every level, printed in one go.</span></a>
+ <a class="hcard" href="#play"><b>▶️ Play</b><span>Students do any activity on screen, or write on a PDF.</span></a>
+ <a class="hcard" href="#activities"><b>📝 Activities</b><span>Make, edit and share your own activities.</span></a>
+ <a class="hcard" href="#profiles"><b>👤 Profiles</b><span>Worksheet profiles, students and the ABLLS-R helper.</span></a>
+ <a class="hcard" href="#sessions"><b>📊 Sessions</b><span>Run activities for a student, score prompts, print reports.</span></a>
+ <a class="hcard" href="#directions"><b>🧩 Visual Directions</b><span>Step-by-step picture directions to print or show.</span></a>
+ <a class="hcard" href="#help"><b>❓ How it works</b><span>The full guide, plus backup and restore.</span></a>
+ </div></div>`;
+}
+
 function helpView(){
  tabs("help");
  V().innerHTML=`<div class="sect card"><h2>How it works</h2>
@@ -1254,9 +1280,9 @@ function shareOpen(){const m=location.hash.match(/^#(vd|act)=(.+)$/);if(!m)retur
 
 function route(){
  if(shareOpen())return;
- const h=location.hash.slice(1)||"print";
+ const h=location.hash.slice(1)||"home";
  RUN=null;
- if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else if(h==="directions")vdView();else printView();
+ if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else if(h==="home")homeView();else if(h==="directions")vdView();else printView();
  window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{

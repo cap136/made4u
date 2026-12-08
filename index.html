@@ -99,6 +99,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hgo .hcard{border-width:3px;padding:20px;box-shadow:4px 4px 0 #1d1626}
 .hgo .hcard{align-items:center;justify-content:center;text-align:center;min-height:110px}
 .hgo .hcard b{font-size:28px}
+.noses a[href="#sessions"],.noses .ses-only{display:none!important}
+.noses .hgo{grid-template-columns:repeat(2,minmax(0,1fr));max-width:600px}
+@media(max-width:600px){.noses .hgo{grid-template-columns:1fr}}
 .hmini{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .hmini a,.hmini button{text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .hmini a:hover,.hmini button:hover{border-color:var(--plum)}
@@ -395,6 +398,9 @@ const store={get(k,d){try{const v=localStorage.getItem("m4u-"+k);return v?JSON.p
 const SITE_PUB=window.M4U_SITE||{};
 const SITE_DRAFT=(()=>{const d=store.get("siteDraft",null);if(d&&JSON.stringify(d)===JSON.stringify(SITE_PUB)){try{localStorage.removeItem("m4u-siteDraft")}catch(e){}return null}return d})();
 const SITE=SITE_DRAFT||SITE_PUB;
+/* Share version: ?share hides Sessions in this browser (stays hidden), ?full brings it back */
+const NOSES=(()=>{const q=new URLSearchParams(location.search);if(q.has("full"))store.set("noSes",false);else if(q.has("share"))store.set("noSes",true);return store.get("noSes",false)===true})();
+if(NOSES)document.documentElement.classList.add("noses");
 const BANK_ALL=M4U.bank.slice(),PRESETS_ALL=M4U.presets.slice();
 (function(){const hid=SITE.hidden||[];M4U.bank=M4U.bank.filter(a=>!hid.includes(a.id)).concat((SITE.extraActs||[]).filter(a=>!BANK_ALL.some(b=>b.id===a.id)));
  (SITE.presets||[]).forEach(p=>{const i=M4U.presets.findIndex(x=>x.id===p.id);if(i>-1)M4U.presets[i]=p;else M4U.presets.push(p)});
@@ -1044,8 +1050,8 @@ function helpView(){
  tabs("help");
  V().innerHTML=`<div class="sect card"><h2>How it works</h2>
  <ol style="font-weight:700;line-height:1.7;max-width:70ch"><li><b>Pick an activity</b> from the starter bank, or make your own under Activities. You type the question, the right answer and some wrong answers once.</li><li><b>Pick the versions.</b> Each worksheet profile sets four things: number of choices (cognitive and receptive), pictures or words (reading and language), how the student answers (fine motor: point, cut and glue, circle, trace, write), and print size and items per page (visual and attention).</li><li><b>Print.</b> Every version prints in one go, each with its own answer key if you want. A small symbol on each page tells you which version it is without labeling the student.</li></ol>
- <p style="font-weight:700;max-width:70ch"><b>Play on screen:</b> any activity can be done digitally with the student's profile. Students tap answers, drag items into groups, tap objects to count, and build words from letter tiles (or type them at the most independent level). Student mode hides the teacher buttons and lets them try again, scoring first tries. Use "+ PDF to write on" to let students write, draw and highlight right on a worksheet, and save the finished pages to their session.</p>
- <p style="font-weight:700;max-width:70ch"><b>Sessions:</b> make a session for a student and a day, add activities, then run them on screen (the student taps, you mark the prompt level: independent, gestural, verbal, model or physical) or print the packet with a data sheet and enter the paper scores after. Each session has a printable report and a CSV export, and each student has a progress view over time.</p>
+ <p style="font-weight:700;max-width:70ch"><b>Play on screen:</b> any activity can be done digitally with the student's profile. Students tap answers, drag items into groups, tap objects to count, and build words from letter tiles (or type them at the most independent level). Student mode hides the teacher buttons and lets them try again, scoring first tries. Use "+ PDF to write on" to let students write, draw and highlight right on a worksheet, and save the finished pages<span class="ses-only"> to their session</span>.</p>
+ <p class="ses-only" style="font-weight:700;max-width:70ch"><b>Sessions:</b> make a session for a student and a day, add activities, then run them on screen (the student taps, you mark the prompt level: independent, gestural, verbal, model or physical) or print the packet with a data sheet and enter the paper scores after. Each session has a printable report and a CSV export, and each student has a progress view over time.</p>
  <p style="font-weight:700;max-width:70ch"><b>Visual Directions:</b> build step-by-step directions with pictures (templates, your icon bank, or snap photos of each step), pick a layout (list, strip, grid, First-Then, one at a time or cut-out cards), then print, show on screen for students to check off, or share a link.</p>
  <p style="font-weight:700;max-width:70ch"><b>More ways to adapt:</b> every profile has the same options as Teacher Dash &gt; Adapt: number supports (dots, ten frames, tally marks), item number styles, check box and letter box answers, answer lines and boxes, cut and paste choices, sorting colors, done boxes, break and all done boxes, highlighted key words, name tracing, fonts, paper color and themes. Give a profile ABLLS-R levels and each activity adapts to the level for its skill area, or use the 🎯 ABLLS-R adapt menu on the Print tab.</p>
  <p style="font-weight:700;max-width:70ch">Use the ABLLS-R helper on the Profiles tab to get a suggested starting profile from domain scores, then save it for a student.</p>
@@ -1141,7 +1147,7 @@ function runFinish(){
  const nx=R.s?R.s.acts.findIndex((y,i)=>i>R.ai&&!y.items.length&&!y.work):-1;
  const studs=profs().filter(p=>p.src==="student");
  V().innerHTML=`<div class="sect"><div class="card" style="text-align:center"><h2>${esc(R.a.title)}: all done!</h2><p style="font-size:22px;font-weight:900;margin:10px 0">${t.I} independent${R.stu?"":` · ${t.P} prompted`} · ${t.X} not yet</p><p class="note">${R.stu?"First tries are counted.":""} ${R.s?"Saved to the session.":""}</p>
- ${!R.s&&studs.length?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}" ${p.id===R.P.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="savetoday">Save to today's session</button></div><p class="note" id="stmsg"></p>`:""}
+ ${!R.s&&studs.length&&!NOSES?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}" ${p.id===R.P.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="savetoday">Save to today's session</button></div><p class="note" id="stmsg"></p>`:""}
  <div class="row" style="justify-content:center">${nx>=0?`<button class="btn" data-run="${nx}" data-ses="${esc(R.s.id)}">Next: ${esc(R.s.acts[nx].title)}</button>`:""}${R.s?`<a class="btn gh" href="#s-${esc(R.s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a>`:`<button class="btn" data-a="playagain">Play again</button><button class="btn gh" data-a="pickanother">Pick another</button>`}</div></div></div>`;
  LAST={a:R.a,P:R.P,res:R.res,stu:R.stu};
 }
@@ -1156,7 +1162,7 @@ function playView(){
  <label><span style="font-weight:900">Student or profile</span><select id="pp">${P.map(p=>`<option value="${esc(p.id)}" ${p.id===S.pp?"selected":""}>${esc(p.mark||"")} ${esc(p.name)}</option>`).join("")}</select></label></div>
  <label class="chk"><input type="checkbox" id="pstu" ${S.pstu!==false?"checked":""}> Student mode: hide teacher buttons and let them try again until they get it (first tries are scored)</label>
  <div class="row"><button class="btn" data-a="playgo">Start</button></div>
- <p class="note">To save scores, pick a student. At the end, tap "Save to today's session."</p></div></div>`;
+ <p class="note ses-only">To save scores, pick a student. At the end, tap "Save to today's session."</p></div></div>`;
 }
 /* --- PDF to write on --- */
 let DR=null;
@@ -1200,7 +1206,7 @@ async function drawDone(){
  const studs=profs().filter(p=>p.src==="student"),ses=DR.ses;
  const W={id:"w-"+uid(),actId:DR.a.id,title:DR.a.title,imgs:out,when:new Date().toISOString()};DR.out=W;
  if(ses){await saveWork(ses.s,W,ses.ai);return}
- V().innerHTML=`<div class="sect"><div class="noprint card" style="text-align:center"><h2>${esc(DR.a.title)}: finished</h2>${studs.length?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="workday">Save to today's session</button></div>`:`<p class="note">Add students on the Profiles tab to save work samples to sessions.</p>`}<div class="row" style="justify-content:center"><button class="btn" data-a="print">Print finished pages</button><button class="btn gh" data-a="pickanother">Done</button></div><p class="note" id="pmsg"></p></div><div class="pages" style="margin-top:14px">${out.map(u=>`<section class="page" style="padding:.3in"><img src="${u}" alt="Finished page" style="width:100%"></section>`).join("")}</div></div>`;
+ V().innerHTML=`<div class="sect"><div class="noprint card" style="text-align:center"><h2>${esc(DR.a.title)}: finished</h2>${NOSES?"":studs.length?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="workday">Save to today's session</button></div>`:`<p class="note">Add students on the Profiles tab to save work samples to sessions.</p>`}<div class="row" style="justify-content:center"><button class="btn" data-a="print">Print finished pages</button><button class="btn gh" data-a="pickanother">Done</button></div><p class="note" id="pmsg"></p></div><div class="pages" style="margin-top:14px">${out.map(u=>`<section class="page" style="padding:.3in"><img src="${u}" alt="Finished page" style="width:100%"></section>`).join("")}</div></div>`;
 }
 async function saveWork(s,W,ai){
  try{await workPut(W)}catch(e){V().innerHTML=`<div class="sect card">This device couldn't save the work sample. Free up some browser storage and try again.</div>`;return}
@@ -1489,6 +1495,10 @@ function settingsView(){
   ${myVD.length?myVD.map(v=>row(v.title||"Untitled",(v.steps||[]).length+" steps",tg("data-svd",v.id,vdt.has(v.id),"Example for everyone"))).join(""):`<p class="empty">No saved directions yet. Save some on the Visual Directions tab.</p>`}
   <div class="row" style="margin-top:8px"><button class="btn gh" id="stIcons">Use this device's icon bank as the default</button>${d.icons?`<button class="btn gh" id="stIconsClr">Use the built-in icon bank</button>`:""}</div></div>
 
+ <div class="sect card"><h2 style="font-size:22px">📤 Share version</h2><p class="note">Send this link to other teachers. It opens made4u without Sessions (no student scores, data sheets or progress), and stays that way in their browser. Your own link stays the same.</p>
+  <div class="row"><input type="text" readonly id="stShare" value="${esc(location.origin+location.pathname+'?share')}" style="flex:1"><button class="btn" type="button" id="stShareC">Copy</button></div>
+  <p class="note">${NOSES?'This browser is in the share version now. <a href="'+esc(location.pathname)+'?full">Show Sessions again</a>':'Opened the share link yourself? Add <code>?full</code> to the address to bring Sessions back.'}</p></div>
+
  <div class="sect card"><h2 style="font-size:22px">🔒 PIN</h2><p class="note">${d.pin?"A PIN protects this page.":"No PIN yet. Set one so students and other staff don't change the defaults."} It keeps this page closed on shared computers. The real lock on publishing is your GitHub key, which only lives on your devices.</p>
   <div class="row"><input type="password" inputmode="numeric" id="stPin" placeholder="New PIN" style="max-width:160px"><button class="btn" id="stPinSet">${d.pin?"Change PIN":"Set PIN"}</button>${d.pin?`<button class="btn gh" id="stLock">🔒 Lock now</button>`:""}</div></div>
 
@@ -1514,13 +1524,15 @@ function settingsView(){
  if($("#stIconsClr"))$("#stIconsClr").onclick=()=>upd(x=>{delete x.icons});
  $("#stPinSet").onclick=async()=>{const v=$("#stPin").value.trim();if(v.length<4){alert("Use at least 4 numbers or letters.");return}const h=await sha(v);sessionStorage.setItem("m4u-unlocked",h);upd(x=>{x.pin=h})};
  if($("#stLock"))$("#stLock").onclick=()=>{sessionStorage.removeItem("m4u-unlocked");settingsView()};
+ $("#stShareC").onclick=e=>copy($("#stShare").value,e.target);
  $("#stDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([siteFile(draft())],{type:"text/javascript"}));a.download="site.js";a.click()};
  if($("#stUndo"))$("#stUndo").onclick=()=>{try{localStorage.removeItem("m4u-siteDraft")}catch(e){}location.reload()};
  $("#stPub").onclick=async()=>{msg("Publishing…");try{await ghPublish(draft());msg("✅ Published. Other devices get it in about a minute (refresh the page).")}catch(e){msg("⚠️ "+e.message)}};
 }
 function route(){
  if(shareOpen())return;
- const h=location.hash.slice(1)||"home";
+ let h=location.hash.slice(1)||"home";
+ if(NOSES&&(h==="sessions"||h.startsWith("s-"))){h="home";history.replaceState(null,"",location.pathname+location.search+"#home")}
  RUN=null;V().onchange=null;if(h!=="activities")ED=null;
  if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else if(h==="home")homeView();else if(h==="directions")vdView();else if(h==="settings")settingsView();else printView();
  window.scrollTo(0,0);

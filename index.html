@@ -87,6 +87,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .adet-prev .q{flex:1}.adet-prev .tk{display:inline-flex;align-items:center;gap:6px}.adet-prev .tp{font-size:26px}.adet-prev .tp img{max-height:34px}
 .adet-prev .ar{color:var(--mute)}
 .libfoot{margin-top:30px;padding-top:14px;border-top:2px dashed var(--soft);display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-weight:700;font-size:14px}
+.maker{background:var(--card);border:3px solid var(--coral);border-radius:18px;padding:16px 18px;margin:0 0 18px;box-shadow:5px 5px 0 #1d1626;scroll-margin-top:12px}
+.mk-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.mk-hd h3{font-size:24px;flex:1}
+.mk-grid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:start}
+.mk-prev{position:sticky;top:12px}.mk-prev .cover{box-shadow:4px 4px 0 var(--line)}
+@media(max-width:800px){.mk-grid{grid-template-columns:1fr}.mk-prev{position:static;max-width:240px}}
+.cover.just{border-color:var(--coral);box-shadow:0 0 0 5px var(--yel),4px 4px 0 #1d1626}
+.libtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1626;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;z-index:60;box-shadow:4px 4px 0 var(--coral)}
 .hgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
 .hgo .hcard{border-width:3px;padding:20px;box-shadow:4px 4px 0 #1d1626}
 .hgo .hcard b{font-size:22px}
@@ -757,7 +764,7 @@ function coverArt(a,cls=""){const P=coverPics(a);const n=P.length;
  return `<div class="cv-art ty-${esc(a.type)}${n<=1?" one":""} ${cls}" aria-hidden="true">${n===3?inner+"<span></span>":inner}</div>`}
 function actCount(a){return a.type==="pages"?(a.pages||[]).length+" pages":(a.items||[]).length+" items"}
 function activitiesView(){
- tabs("activities");
+ tabs("activities");makerSync();
  const f=S.filt||[],ft=S.filtT||[],src=S.fsrc||"all",q=(S.q||"").toLowerCase();
  const ALL=acts();
  const bySrc=x=>src==="all"||x.src===src;
@@ -772,13 +779,17 @@ function activitiesView(){
  const anyF=f.length||ft.length||q;
  V().innerHTML=`<div class="sect"><h2>Activity Library</h2><p>Browse the starter bank and everything you've made. Open an activity to preview it, print it, or play it.</p>
  <div class="lib-top"><label class="srch"><span class="note" style="display:block;margin:0 0 4px">Search the library</span><input type="text" id="q" value="${esc(S.q||"")}" placeholder="Try colors, K.CC or sort"></label><button class="btn" data-a="libadd">+ Add an activity</button></div>
+ ${ED?makerHTML():""}
  <div class="shelves" role="group" aria-label="Show">${shelfTab("all","All")}${shelfTab("bank","Starter bank")}${shelfTab("mine","Made by me")}${shelfTab("pdf","From PDFs")}</div>
  <div class="fl"><span>Subject</span>${used.map(d=>`<button class="chip" data-f="${d}" aria-pressed="${f.includes(d)}" title="ABLLS-R ${d}">${esc(M4U.domains[d]||d)}</button>`).join("")}</div>
  <div class="fl"><span>Type</span>${types.map(t=>`<button class="chip" data-ft="${t}" aria-pressed="${ft.includes(t)}">${esc(TYPES[t]||t)}</button>`).join("")}${anyF?`<button class="chip" data-fclear="1" style="border-style:dashed">✕ Clear filters</button>`:""}</div>
  ${L.length?SHELF_ORDER.filter(k=>groups[k]).map(k=>`<section class="shelf"><h3>${k}<small>${groups[k].length}</small></h3><div class="covers">${groups[k].map(card).join("")}</div></section>`).join(""):`<p class="empty" style="margin-top:20px">Nothing on the shelf matches. <button class="btn gh sm" data-fclear="1">Clear filters</button></p>`}
  <div id="imp"></div>
  <div class="libfoot"><span>Backup:</span><button class="btn gh sm" data-a="expacts">Copy my activities backup</button><button class="btn gh sm" data-a="impshow">Restore a backup</button></div></div>`;
+ if(ED){makerPrev();if(!activitiesView._keep){const m=$("#maker");if(m)m.scrollIntoView({block:"start"});const ti=$("#e-title");if(ti&&!ti.value)ti.focus({preventScroll:true})}}
+ activitiesView._keep=false;
 }
+function toastLib(m){const o=document.querySelector(".libtoast");if(o)o.remove();const t=document.createElement("div");t.className="libtoast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 function actProxy(ds){const b=document.createElement("button");Object.assign(b.dataset,ds);b.hidden=true;V().appendChild(b);b.click();b.remove()}
 function libAdd(){
  const box=mmOpen(`<div id="adet"><h2 style="font-size:26px;margin-bottom:6px">Add an activity</h2><p class="note" style="margin:0 0 14px">Pick how you want to start.</p>
@@ -835,19 +846,30 @@ function fromLines(type,txt){
 }
 let ED=null;
 function editView(a){
- tabs("activities");ED=a?JSON.parse(JSON.stringify(a)):{id:"my-"+uid(),title:"",type:"choose",dir:"",std:"",dom:[],items:[],cats:[]};
- V().innerHTML=`<div class="sect"><h2>${a&&MY.some(x=>x.id===a.id)?"Edit activity":"New activity"}</h2><p>Type it once. made4u builds every version from it.</p>
- <form class="form" id="edf">
- <label><span>Title</span><input type="text" id="e-title" value="${esc(ED.title)}" required></label>
- <div class="two"><label><span>Type</span><select id="e-type">${Object.keys(TYPES).map(t=>`<option value="${t}" ${ED.type===t?"selected":""}>${TYPES[t]}</option>`).join("")}</select></label>
+ ED=a?JSON.parse(JSON.stringify(a)):{id:"my-"+uid(),title:"",type:"choose",dir:"",std:"",dom:[],items:[],cats:[]};
+ ED._isEdit=!!(a&&MY.some(x=>x.id===a.id));ED._txt=toLines(ED);
+ if(location.hash!=="#activities"){location.hash="activities";return}
+ activitiesView();
+}
+function makerSync(){if(!ED||!$("#edf"))return;ED.title=$("#e-title").value;ED.type=$("#e-type").value;ED.dir=$("#e-dir").value;ED.std=$("#e-std").value;ED.cats=$("#e-cats").value.split(",").map(x=>x.trim()).filter(Boolean);ED._txt=$("#e-items").value}
+function makerHTML(){
+ return `<section class="maker" id="maker" aria-label="Make an activity"><div class="mk-hd"><h3>${ED._isEdit?"✏️ Edit activity":"✍️ Make an activity"}</h3><button class="btn gh sm" type="button" data-a="cancel">✕ Close</button></div>
+ <div class="mk-grid"><form class="form" id="edf">
+ <label><span>Title</span><input type="text" id="e-title" value="${esc(ED.title)}" placeholder="Farm Animals" required></label>
+ <div class="two"><label><span>Type</span><select id="e-type">${Object.keys(TYPES).filter(t=>t!=="crops"&&t!=="pages").map(t=>`<option value="${t}" ${ED.type===t?"selected":""}>${TYPES[t]}</option>`).join("")}</select></label>
  <label><span>Directions</span><input type="text" id="e-dir" value="${esc(ED.dir)}" placeholder="Find the animal."></label></div>
  <label><span>Standard or skill note</span><input type="text" id="e-std" value="${esc(ED.std||"")}" placeholder="K.CC: count to tell how many"></label>
- <div><span style="font-weight:900;display:block;margin-bottom:4px">ABLLS-R domains (pick all that fit)</span><div class="chips">${Object.keys(M4U.domains).map(d=>`<button type="button" class="chip" data-dom="${d}" aria-pressed="${(ED.dom||[]).includes(d)}">${d}: ${esc(M4U.domains[d])}</button>`).join("")}</div></div>
+ <div><span style="font-weight:900;display:block;margin-bottom:4px">Subjects (ABLLS-R, pick all that fit)</span><div class="chips">${Object.keys(M4U.domains).map(d=>`<button type="button" class="chip" data-dom="${d}" aria-pressed="${(ED.dom||[]).includes(d)}" title="ABLLS-R ${d}">${esc(M4U.domains[d])}</button>`).join("")}</div></div>
  <label id="catw" ${ED.type==="sort"?"":"hidden"}><span>Groups (sort only), separated by commas</span><input type="text" id="e-cats" value="${esc((ED.cats||[]).join(", "))}" placeholder="fruit|🍎, vegetable|🥕"></label>
- <div class="fmt" id="fmt">${FMT[ED.type]}</div>
- <label><span>Items</span><textarea id="e-items">${esc(toLines(ED))}</textarea></label>
- <div class="row"><button class="btn" type="submit">Save activity</button><button class="btn gh" type="button" data-a="cancel">Cancel</button></div><p class="note" id="emsg"></p></form></div>`;
+ <div class="fmt" id="fmt">${FMT[ED.type]||""}</div>
+ <label><span>Items</span><textarea id="e-items" rows="7">${esc(ED._txt||"")}</textarea></label>
+ <div class="row"><button class="btn" type="submit">${ED._isEdit?"Save changes":"Add to my library"}</button><button class="btn gh" type="button" data-a="cancel">Cancel</button></div><p class="note" id="emsg"></p></form>
+ <aside class="mk-prev"><div class="note" style="margin-bottom:6px">How it will look on the shelf</div><div id="mkprev"></div></aside></div></section>`;
 }
+function makerPrev(){const el=$("#mkprev");if(!el||!ED)return;makerSync();
+ let items=[];try{items=fromLines(ED.type,ED._txt||"")}catch(e){}
+ const t={id:ED.id,title:ED.title||"Untitled",type:ED.type,items,std:ED.std,dom:ED.dom,cats:ED.cats};
+ el.innerHTML=`<div class="cover" style="cursor:default;transform:none">${coverArt(t).replace(/(<div class="cv-art[^>]*>)/,`$1<span class="cv-mine">Mine</span><span class="cv-badge">${esc(TYPES[t.type]||t.type)}</span>`)}<div class="cv-body"><b>${esc(t.title)}</b><span>${esc(TYPES[t.type]||t.type)} · ${items.length} items</span>${t.std?`<span>${esc(t.std)}</span>`:""}</div></div><p class="note" style="margin-top:8px">${items.length<2?"Add at least 2 items.":"Shelf: "+esc(shelfOf(Object.assign({src:"mine"},t)))}</p>`}
 
 const PF={choices:[["2","2 choices"],["3","3 choices"],["4","4 choices"],["all","All choices"],["none","No word bank (write only)"]],show:[["pic","Pictures only"],["picword","Picture and word"],["word","Words only"]],resp:[["point","Point or eye gaze"],["place","Cut and glue"],["circle","Circle"],["trace","Trace"],["write","Write"]],font:[["m","Regular"],["l","Large"],["xl","Extra large"]],per:[["0","As many as fit"],["1","1 per page"],["2","2 per page"],["4","4 per page"],["6","6 per page"]]};
 const FLAGS=[["contrast","Bold, high-contrast lines"],["example","First item done as an example"],["errorless","Errorless: gently highlight the answer"],["script","Teacher read-aloud lines"],["dirpics","Picture directions"],["data","Teacher data boxes (point mode)"]];
@@ -1010,7 +1032,7 @@ function homeView(){
  <a class="hcard" href="#play"><b>▶️ Play on screen</b><span>A student does any activity on the screen, or writes on a PDF.</span></a>
  <a class="hcard" href="#sessions"><b>📊 Run a session</b><span>Run activities for one student, score prompts and print a report.</span></a>
  </div>
- <div class="hmini"><a href="#activities">📝 Make an activity</a><a href="#profiles">👤 Add a profile</a><a href="#directions">🧩 Visual directions</a><a href="#help">❓ New here? Read how it works</a></div></div>
+ <div class="hmini"><button data-a="newact">📝 Make an activity</button><a href="#profiles">👤 Add a profile</a><a href="#directions">🧩 Visual directions</a><a href="#help">❓ New here? Read how it works</a></div></div>
  ${mine.length?`<div class="sect"><h2 style="font-size:24px">Your recent activities</h2><div class="hmini">${mine.map(a=>`<button data-use="${esc(a.id)}">📝 ${esc(a.title||"Untitled")}</button>`).join("")}</div></div>`:""}
  ${(()=>{const F=(SITE.featured||[]).map(id=>acts().find(a=>a.id===id)).filter(Boolean);const T=SITE.vdTemplates||[];if(!F.length&&!T.length)return"";
   return `<div class="sect"><h2 style="font-size:24px">⭐ Examples to try</h2><div class="hgrid">${F.map(a=>`<button class="hcard" style="text-align:left;cursor:pointer" data-use="${esc(a.id)}"><b>📝 ${esc(a.title)}</b><span>${esc(TYPES[a.type]||"")}${a.std?" · "+esc(a.std):""}</span></button>`).join("")}${T.map((d,i)=>`<a class="hcard" href="#directions" data-vdex="${i}"><b>🧩 ${esc(d.title||"Example")}</b><span>${(d.steps||[]).length} steps · Visual Directions</span></a>`).join("")}</div></div>`})()}`;
@@ -1497,7 +1519,7 @@ function settingsView(){
 function route(){
  if(shareOpen())return;
  const h=location.hash.slice(1)||"home";
- RUN=null;V().onchange=null;
+ RUN=null;V().onchange=null;if(h!=="activities")ED=null;
  if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else if(h==="home")homeView();else if(h==="directions")vdView();else if(h==="settings")settingsView();else printView();
  window.scrollTo(0,0);
 }
@@ -1543,7 +1565,7 @@ document.addEventListener("click",e=>{
  if(d.dup){const s=actBy(d.dup);const c=JSON.parse(JSON.stringify(s));c.id="my-"+uid();c.title=s.title+" (my copy)";delete c.src;editView(c);return}
  if(d.edit){editView(MY.find(x=>x.id===d.edit));return}
  if(d.del){if(t.dataset.sure){MY=MY.filter(x=>x.id!==d.del);store.set("acts",MY);activitiesView()}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
- if(d.dom){ED.dom=ED.dom||[];ED.dom=ED.dom.includes(d.dom)?ED.dom.filter(x=>x!==d.dom):ED.dom.concat(d.dom);t.setAttribute("aria-pressed",ED.dom.includes(d.dom));return}
+ if(d.dom){ED.dom=ED.dom||[];ED.dom=ED.dom.includes(d.dom)?ED.dom.filter(x=>x!==d.dom):ED.dom.concat(d.dom);t.setAttribute("aria-pressed",ED.dom.includes(d.dom));makerPrev();return}
  if(d.pdup){const p=profBy(d.pdup);profEdit(Object.assign({},p,{_copy:true,src:p.src==="preset"?"profile":p.src}),p.src==="student"?"student":"profile");return}
  if(d.pedit){profEdit(profBy(d.pedit));return}
  if(d.pdel){if(t.dataset.sure){PROF=PROF.filter(x=>x.id!==d.pdel);S.sel=S.sel.filter(x=>x!==d.pdel);save();store.set("profiles",PROF);profilesView()}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
@@ -1591,7 +1613,7 @@ document.addEventListener("click",e=>{
  else if(a==="pdclear"){PD.cur={q:"",qr:null,c:[],cr:[],a:0,w:""};$("#pd-word").value="";setMode("q");drawCur();drawRects()}
  else if(a==="pdadd"){const C=PD.cur;if(!C.q){pdMsg("Draw a box around the question first.");return}if(C.c.length===1){pdMsg("Add at least 2 choices, or start over and skip choices.");return}PD.act.items.push({q:C.q,c:C.c,a:C.c.length?Math.min(C.a,C.c.length-1):0,w:$("#pd-word").value.trim()});PD.cur={q:"",qr:null,c:[],cr:[],a:0,w:""};$("#pd-word").value="";setMode("q");drawCur();drawRects();drawItems();pdMsg(`Item ${PD.act.items.length} added. Draw a box around the next question.`)}
  else if(a==="pdsave"){const A=PD.act;A.title=$("#pd-title").value.trim();A.dir=$("#pd-dir").value.trim()||"Find the answer.";const m=$("#pd-smsg");if(!A.title){m.textContent="Add a title.";return}if(!A.items.length){m.textContent="Add at least one item.";return}idbPut(A).then(()=>{PDFA=PDFA.filter(x=>x.id!==A.id);PDFA.push(A);S.act=A.id;save();PD=null;location.hash="print"},()=>{m.textContent="This device couldn't save it. Free up some browser storage and try again."})}
- else if(a==="cancel")activitiesView();
+ else if(a==="cancel"){ED=null;activitiesView._keep=true;activitiesView()}
  else if(a==="expacts")copy(JSON.stringify({made4u:"activities",acts:MY}),t);
  else if(a==="impshow"){$("#imp").innerHTML=`<textarea id="impt" placeholder="Paste a made4u activities backup"></textarea><div class="row"><button class="btn" data-a="impacts">Restore activities</button></div><p class="note" id="impmsg"></p>`}
  else if(a==="impacts"){try{const o=JSON.parse($("#impt").value);const L=o.acts||o;if(!Array.isArray(L))throw 0;L.forEach(x=>{if(x&&x.id&&x.type){MY=MY.filter(y=>y.id!==x.id);MY.push(x)}});store.set("acts",MY);activitiesView()}catch(err){$("#impmsg").textContent="That backup couldn't be read. Copy it again and paste the whole thing."}}
@@ -1624,7 +1646,7 @@ document.addEventListener("change",e=>{
  if(t.id==="live"){$("#pages").contentEditable=t.checked;$("#livenote").hidden=!t.checked;if(!t.checked)drawPages();return}
  if(t.id==="thm"){S.th=t.checked;save();drawPages();return}
  if(t.id==="picm"){S.pic=t.checked;save();printView();return}
- if(t.id==="e-type"){ED.type=t.value;$("#fmt").innerHTML=FMT[ED.type];$("#catw").hidden=ED.type!=="sort";return}
+ if(t.id==="e-type"){ED.type=t.value;$("#fmt").innerHTML=FMT[ED.type]||"";$("#catw").hidden=ED.type!=="sort";makerPrev();return}
  if(t.dataset.abf){S.abf=Object.assign({},S.abf,{[t.dataset.abf]:t.checked});save();drawSugg();return}
  if(t.id==="pifile"&&t.files[0]){loadPic(t.files[0]);t.value="";return}
  if(t.id==="pg-file"&&t.files[0]){pagesMake(t.files[0]);t.value="";return}
@@ -1636,7 +1658,8 @@ document.addEventListener("input",e=>{
  if(t.id==="vdt"){VC.title=t.value;vdChanged();return}
  if(t.closest&&t.closest("#vds")&&t.tagName==="INPUT"){const r=t.closest("[data-si]"),s2=VC.steps[+r.dataset.si];s2.text=t.value;r.querySelector(".ic-btn").innerHTML=iconH(s2.icon||iconFor(s2.text)||"⭐");vdChanged();return}
  if(t.closest&&t.closest("#vdib")&&t.tagName==="INPUT"){ICONS[+t.closest("[data-ii]").dataset.ii].w=t.value.trim();saveIcons();vdDraw();return}
- if(t.id==="q"){S.q=t.value;save();const pos=t.selectionStart;activitiesView();const q=$("#q");q.focus();q.setSelectionRange(pos,pos);return}
+ if(t.closest&&t.closest("#edf")&&t.id!=="e-type"){makerPrev();return}
+ if(t.id==="q"){S.q=t.value;save();activitiesView._keep=true;const pos=t.selectionStart;activitiesView();const q=$("#q");q.focus();q.setSelectionRange(pos,pos);return}
  if(t.id==="snotes"){const s=sesBy(location.hash.slice(3));if(s){s.notes=t.value;saveSes()}return}
  if(t.dataset.ab){S.ab=Object.assign({},S.ab,{[t.dataset.ab]:t.value});save();drawSugg()}
 });
@@ -1645,14 +1668,16 @@ document.addEventListener("submit",e=>{
  if(e.target.id==="nsf"){const sid=$("#ns-s").value,P=profBy(sid),ids=[...document.querySelectorAll("[data-na]:checked")].map(x=>x.dataset.na);if(!ids.length){$("#nsmsg").textContent="Pick at least one activity.";return}const s={id:uid(),sid,sname:P?P.name:"Student",date:$("#ns-d").value||today(),acts:ids.map(id=>{const a=actBy(id);return {id,title:a.title,dom:a.dom||[],items:[]}}),notes:""};SES.push(s);saveSes();location.hash="s-"+s.id;return}
  if(e.target.id==="edf"){
   ED.title=$("#e-title").value.trim();ED.type=$("#e-type").value;ED.dir=$("#e-dir").value.trim();ED.std=$("#e-std").value.trim();
-  ED.cats=$("#e-cats").value.split(",").map(s=>s.trim()).filter(Boolean);ED.items=fromLines(ED.type,$("#e-items").value);delete ED.src;
+  ED.cats=$("#e-cats").value.split(",").map(s=>s.trim()).filter(Boolean);ED.items=fromLines(ED.type,$("#e-items").value);delete ED.src;delete ED._txt;const wasEdit=ED._isEdit;delete ED._isEdit;
   const msg=$("#emsg");
   if(!ED.title){msg.textContent="Add a title.";return}
   if(ED.items.length<2){msg.textContent="Add at least 2 items in the format shown above.";return}
   if(ED.type==="sort"&&ED.cats.length<2){msg.textContent="Add at least 2 groups for sorting.";return}
   if(ED.type!=="sort")delete ED.cats;
   MY=MY.filter(x=>x.id!==ED.id);MY.push(ED);if(!store.set("acts",MY)){msg.textContent="This device is out of space. Remove some pictures or activities.";return}
-  S.act=ED.id;save();location.hash="print";
+  const nid=ED.id;S.act=nid;ED=null;if((S.fsrc||"all")==="bank")S.fsrc="all";S.filt=[];S.filtT=[];S.q="";save();activitiesView._keep=true;activitiesView();
+  const c=document.querySelector(`[data-aopen="${CSS.escape(nid)}"]`);if(c){c.classList.add("just");c.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>c.classList.remove("just"),2600)}
+  toastLib(wasEdit?"Saved your changes.":"Added to your library. Tap it to print or play.");
  }
  if(e.target.id==="pf"){
   PE.name=$("#p-name").value.trim()||"Profile";PE.src=$("#p-src").value;const c=$("#p-choices").value;PE.choices=isNaN(+c)?c:+c;PE.show=$("#p-show").value;PE.resp=$("#p-resp").value;PE.font=$("#p-font").value;PE.per=+$("#p-per").value;

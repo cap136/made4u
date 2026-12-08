@@ -274,7 +274,11 @@ textarea{min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:14p
 details.more{border:2px solid var(--soft);border-radius:14px;padding:8px 14px;margin-top:10px}details.more summary{font-family:Fredoka,sans-serif;font-size:19px;cursor:pointer;min-height:40px;display:flex;align-items:center}
 .lvtag{display:inline-block;background:var(--yel);color:#1d1626;border-radius:8px;padding:0 6px;font-size:12px;font-weight:900;margin-left:4px}
 /* visual directions (same as Teacher Dash > Adapt) */
-.step-row{display:flex;gap:6px;align-items:center;margin:6px 0}.step-row input{flex:1;min-height:40px}
+.step-row{display:flex;gap:6px;align-items:center;margin:6px 0}.step-row input{flex:1;min-height:40px;min-width:0}
+#vds .step-row{flex-wrap:wrap;row-gap:4px;padding:6px 4px 8px;margin:0;border-bottom:2px dashed var(--line)}#vds .step-row:last-child{border-bottom:0}
+#vds .step-row input{flex:1 1 0;width:auto;min-width:120px;font-size:17px;font-weight:700;color:#1d1626;background:#fff}
+#vds .step-row input+.chip{margin-left:auto}#vds .step-row .chip{min-height:32px;padding:3px 10px;font-size:13px}
+#vds .step-row input~.chip{order:2}#vds .step-row::after{content:"";order:1;flex-basis:100%;height:0}
 .ic-btn{width:48px;height:44px;display:grid;place-items:center;font-size:1.5em;padding:0;border:2px solid var(--line);border-radius:10px;background:#fff;flex:none}.ic-btn img{max-width:38px;max-height:38px;object-fit:contain}
 .pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-height:30vh;overflow:auto}.pk-grid button{height:52px;display:grid;place-items:center;font-size:1.6em;padding:0;border:2px solid var(--soft);border-radius:10px;background:#fff}.pk-grid img{max-width:42px;max-height:42px;object-fit:contain}
 #camVid{width:100%;border-radius:12px;background:#000;max-height:50vh}.cam-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cam-strip img{height:60px;border-radius:8px}

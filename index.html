@@ -94,9 +94,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:800px){.mk-grid{grid-template-columns:1fr}.mk-prev{position:static;max-width:240px}}
 .cover.just{border-color:var(--coral);box-shadow:0 0 0 5px var(--yel),4px 4px 0 #1d1626}
 .libtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1626;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;z-index:60;box-shadow:4px 4px 0 var(--coral)}
-.hgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.hgo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;max-width:900px}
+@media(max-width:600px){.hgo{grid-template-columns:1fr}.hgo .hcard{min-height:76px}}
 .hgo .hcard{border-width:3px;padding:20px;box-shadow:4px 4px 0 #1d1626}
-.hgo .hcard b{font-size:22px}
+.hgo .hcard{align-items:center;justify-content:center;text-align:center;min-height:110px}
+.hgo .hcard b{font-size:28px}
 .hmini{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .hmini a,.hmini button{text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .hmini a:hover,.hmini button:hover{border-color:var(--plum)}
@@ -1028,9 +1030,9 @@ function homeView(){
  V().innerHTML=`<div class="sect"><h2>What do you want to do?</h2>
  <p>One activity in, every learner's version out. Everything you make is saved in this browser.</p>
  <div class="hgo">
- <a class="hcard" href="#print"><b>🖨️ Print a set</b><span>Pick an activity and the profiles, then print every version at once with answer keys.</span></a>
- <a class="hcard" href="#play"><b>▶️ Play on screen</b><span>A student does any activity on the screen, or writes on a PDF.</span></a>
- <a class="hcard" href="#sessions"><b>📊 Run a session</b><span>Run activities for one student, score prompts and print a report.</span></a>
+ <a class="hcard" href="#print"><b>🖨️ Print</b></a>
+ <a class="hcard" href="#play"><b>▶️ Play</b></a>
+ <a class="hcard" href="#sessions"><b>📊 Session</b></a>
  </div>
  <div class="hmini"><button data-a="newact">📝 Make an activity</button><a href="#profiles">👤 Add a profile</a><a href="#directions">🧩 Visual directions</a><a href="#help">❓ New here? Read how it works</a></div></div>
  ${mine.length?`<div class="sect"><h2 style="font-size:24px">Your recent activities</h2><div class="hmini">${mine.map(a=>`<button data-use="${esc(a.id)}">📝 ${esc(a.title||"Untitled")}</button>`).join("")}</div></div>`:""}

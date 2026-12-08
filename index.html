@@ -28,15 +28,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </head>
 <body>
 <style>
-.top{background:var(--plum);color:#fff;padding:16px max(4vw,16px) 0;border-bottom:4px solid #1d1626}
+.top{background:var(--plum);color:#fff;padding:10px max(3vw,14px);border-bottom:4px solid #1d1626;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{width:54px;height:54px;flex:none}
-.brand h1{font-size:clamp(32px,5vw,46px);font-weight:700;letter-spacing:-.5px}
+.logo{width:42px;height:42px;flex:none}
+.brand h1{font-size:clamp(28px,4vw,34px);font-weight:700;letter-spacing:-.5px}
 .brand h1 span{color:var(--yel)}
-.brand p{margin:0;font-weight:700;max-width:56ch;opacity:.95}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.tabs a{color:#fff;text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
-.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.brand p{margin:0;font-weight:700;font-size:14px;max-width:60ch;opacity:.92}
+@media(max-width:700px){.brand p{display:none}}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:start}
+.side{position:sticky;top:0;max-height:100vh;min-height:calc(100vh - 70px);overflow:auto;background:var(--card);border-right:3px solid var(--line);padding:14px 10px 18px;display:flex;flex-direction:column;gap:2px}
+.side .grp{font:600 13px/1 Fredoka,Nunito,sans-serif;color:var(--mute);letter-spacing:.3px;margin:16px 10px 6px}
+.side a{color:var(--ink);text-decoration:none;font-weight:800;padding:9px 12px;border-radius:12px;min-height:42px;display:flex;align-items:center;gap:10px;border:2px solid transparent}
+.side a:hover{background:var(--soft)}
+.side a[aria-current=page]{background:var(--plum);color:#fff;border-color:#1d1626}
+.side .ext{margin-left:auto;font-size:13px;opacity:.7}
+.side .sfoot{margin-top:14px;padding-top:10px;border-top:2px dashed var(--soft);display:flex;flex-direction:column;gap:2px}
+.shell>.wrap{margin:0;width:100%}
+.menub{display:none;margin-left:auto;background:var(--yel);color:#1d1626;border:3px solid #1d1626;border-radius:12px;min-height:44px;padding:6px 14px;font-weight:900}
+@media(max-width:900px){
+ .shell{display:block}.menub{display:inline-flex;align-items:center;gap:6px}
+ .side{display:none;position:static;height:auto;border-right:0;border-bottom:3px solid var(--line)}
+ .side.open{display:flex;min-height:0}
+}
+@media print{.side,.menub{display:none!important}.shell{display:block}}
+.hgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.hgo .hcard{border-width:3px;padding:20px;box-shadow:4px 4px 0 #1d1626}
+.hgo .hcard b{font-size:22px}
+.hmini{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.hmini a,.hmini button{text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.hmini a:hover,.hmini button:hover{border-color:var(--plum)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn:disabled{opacity:.45;cursor:default}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
@@ -52,7 +72,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="14" y="6" width="34" height="44" rx="4" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="8" y="12" width="34" height="44" rx="4" fill="#ffcf3f" stroke="#1d1626" stroke-width="3"/><path d="M15 26h20M15 34h14M15 42h18" stroke="#1d1626" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="9" fill="#ff6b4a" stroke="#1d1626" stroke-width="3"/><path d="M42 46l3 3 5-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
   <div><h1>made<span>4</span>u</h1><p>One activity in, every learner's version out. Pick an activity, pick the worksheet profiles, print.</p></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#home">Home</a><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#directions">Visual Directions</a><a href="#help">How it works</a><a href="#settings">⚙️ Settings</a></nav>
+ <button class="menub" id="menub" aria-expanded="false" aria-controls="tabs">☰ Menu</button>
 </header>
 
 <style>
@@ -84,7 +104,23 @@ textarea{min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:14p
 .pvbar h2{font-size:24px}
 .pmode{background:var(--yel);color:#1d1626;border:3px solid #1d1626;border-radius:12px;padding:8px 12px;font-weight:900;margin-bottom:10px}
 </style>
+<div class="shell">
+<nav class="side" id="tabs" aria-label="made4u pages">
+ <a href="#home">🏠 Home</a>
+ <div class="grp">Make</div>
+ <a href="#activities">📝 Activities</a>
+ <a href="#profiles">👤 Profiles</a>
+ <a href="#directions">🧩 Visual Directions</a>
+ <div class="grp">Use</div>
+ <a href="#print">🖨️ Print versions</a>
+ <a href="#play">▶️ Play</a>
+ <a href="#sessions">📊 Sessions</a>
+ <div class="grp">Library</div>
+ <a href="https://cap136.github.io/teacher_dash/hubs/album/index.html" target="_blank" rel="noopener">📁 Visuals Album<span class="ext">↗</span></a>
+ <div class="sfoot"><a href="#help">❓ How it works</a><a href="#settings">⚙️ Settings</a></div>
+</nav>
 <main class="wrap" id="view"></main>
+</div>
 
 <style>
 /* worksheet pages */
@@ -637,7 +673,8 @@ function versionIn(a,P0,opt){
 
 /* ---------- views ---------- */
 const V=()=>$("#view");
-function tabs(id){document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+id?"page":"false"))}
+function tabs(id){document.querySelectorAll("#tabs a[href^='#']").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+id?"page":"false"));const sd=document.getElementById("tabs"),mb=document.getElementById("menub");if(sd)sd.classList.remove("open");if(mb)mb.setAttribute("aria-expanded","false")}
+document.addEventListener("DOMContentLoaded",()=>{const mb=document.getElementById("menub");if(mb)mb.onclick=()=>{const o=document.getElementById("tabs").classList.toggle("open");mb.setAttribute("aria-expanded",o?"true":"false")}});
 function domTags(a){return (a.dom||[]).map(d=>`<span class="tag" title="${esc(M4U.domains[d]||"")}">${esc(d)}: ${esc(M4U.domains[d]||"")}</span>`).join("")}
 
 function printView(){
@@ -872,23 +909,18 @@ function levelsInfo(){
 
 function homeView(){
  tabs("home");
- V().innerHTML=`<div class="sect"><h2>Welcome to made4u</h2>
- <p style="font-weight:700;max-width:70ch">Type an activity once and print a version for every learner. Each version follows a worksheet profile: how many choices, pictures or words, how the student answers, and print size. Everything you make is saved in this browser.</p>
- <h2 style="font-size:24px;margin-top:22px">Quick start</h2>
- <ol class="hsteps"><li><b>Pick an activity.</b> Start with the starter bank on Print versions, or type your own under Activities.</li><li><b>Pick the versions.</b> Check the ready-made levels, or make a profile for a student under Profiles.</li><li><b>Print or play.</b> Print every version at once with answer keys, or have a student do it on screen under Play.</li></ol>
- <div class="row" style="margin-top:16px"><a class="btn" href="#print">Start printing</a><a class="btn alt" href="#help">Read the full how-to</a></div></div>
+ const mine=MY.slice(-4).reverse();
+ V().innerHTML=`<div class="sect"><h2>What do you want to do?</h2>
+ <p>One activity in, every learner's version out. Everything you make is saved in this browser.</p>
+ <div class="hgo">
+ <a class="hcard" href="#print"><b>🖨️ Print a set</b><span>Pick an activity and the profiles, then print every version at once with answer keys.</span></a>
+ <a class="hcard" href="#play"><b>▶️ Play on screen</b><span>A student does any activity on the screen, or writes on a PDF.</span></a>
+ <a class="hcard" href="#sessions"><b>📊 Run a session</b><span>Run activities for one student, score prompts and print a report.</span></a>
+ </div>
+ <div class="hmini"><a href="#activities">📝 Make an activity</a><a href="#profiles">👤 Add a profile</a><a href="#directions">🧩 Visual directions</a><a href="#help">❓ New here? Read how it works</a></div></div>
+ ${mine.length?`<div class="sect"><h2 style="font-size:24px">Your recent activities</h2><div class="hmini">${mine.map(a=>`<button data-use="${esc(a.id)}">📝 ${esc(a.title||"Untitled")}</button>`).join("")}</div></div>`:""}
  ${(()=>{const F=(SITE.featured||[]).map(id=>acts().find(a=>a.id===id)).filter(Boolean);const T=SITE.vdTemplates||[];if(!F.length&&!T.length)return"";
-  return `<div class="sect"><h2 style="font-size:24px">⭐ Examples to try</h2><div class="hgrid">${F.map(a=>`<button class="hcard" style="text-align:left;cursor:pointer" data-use="${esc(a.id)}"><b>📝 ${esc(a.title)}</b><span>${esc(TYPES[a.type]||"")}${a.std?" · "+esc(a.std):""}</span></button>`).join("")}${T.map((d,i)=>`<a class="hcard" href="#directions" data-vdex="${i}"><b>🧩 ${esc(d.title||"Example")}</b><span>${(d.steps||[]).length} steps · Visual Directions</span></a>`).join("")}</div></div>`})()}
- <div class="sect"><h2 style="font-size:24px">Go to</h2><div class="hgrid">
- <a class="hcard" href="#print"><b>🖨️ Print versions</b><span>One activity, every level, printed in one go.</span></a>
- <a class="hcard" href="#play"><b>▶️ Play</b><span>Students do any activity on screen, or write on a PDF.</span></a>
- <a class="hcard" href="#activities"><b>📝 Activities</b><span>Make, edit and share your own activities.</span></a>
- <a class="hcard" href="#profiles"><b>👤 Profiles</b><span>Worksheet profiles, students and the ABLLS-R helper.</span></a>
- <a class="hcard" href="#sessions"><b>📊 Sessions</b><span>Run activities for a student, score prompts, print reports.</span></a>
- <a class="hcard" href="#directions"><b>🧩 Visual Directions</b><span>Step-by-step picture directions to print or show.</span></a>
- <a class="hcard" href="https://cap136.github.io/teacher_dash/hubs/album/index.html" target="_blank" rel="noopener"><b>📁 Visuals Album ↗</b><span>All your uploaded pictures and symbols. They show up in every picture picker here.</span></a>
- <a class="hcard" href="#help"><b>❓ How it works</b><span>The full guide, plus backup and restore.</span></a>
- </div></div>`;
+  return `<div class="sect"><h2 style="font-size:24px">⭐ Examples to try</h2><div class="hgrid">${F.map(a=>`<button class="hcard" style="text-align:left;cursor:pointer" data-use="${esc(a.id)}"><b>📝 ${esc(a.title)}</b><span>${esc(TYPES[a.type]||"")}${a.std?" · "+esc(a.std):""}</span></button>`).join("")}${T.map((d,i)=>`<a class="hcard" href="#directions" data-vdex="${i}"><b>🧩 ${esc(d.title||"Example")}</b><span>${(d.steps||[]).length} steps · Visual Directions</span></a>`).join("")}</div></div>`})()}`;
 }
 
 function helpView(){

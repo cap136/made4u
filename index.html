@@ -36,7 +36,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .brand p{margin:0;font-weight:700;font-size:14px;max-width:60ch;opacity:.92}
 @media(max-width:700px){.brand p{display:none}}
 .shell{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:start}
-.side{position:sticky;top:0;max-height:100vh;min-height:calc(100vh - 70px);overflow:auto;background:var(--card);border-right:3px solid var(--line);padding:14px 10px 18px;display:flex;flex-direction:column;gap:2px}
+.shell{background:linear-gradient(90deg,var(--card) 227px,var(--line) 227px 230px,transparent 230px)}
+.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:var(--card);padding:14px 10px 18px;display:flex;flex-direction:column;gap:2px}
 .side .grp{font:600 13px/1 Fredoka,Nunito,sans-serif;color:var(--mute);letter-spacing:.3px;margin:16px 10px 6px}
 .side a{color:var(--ink);text-decoration:none;font-weight:800;padding:9px 12px;border-radius:12px;min-height:42px;display:flex;align-items:center;gap:10px;border:2px solid transparent}
 .side a:hover{background:var(--soft)}
@@ -50,7 +51,42 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .side{display:none;position:static;height:auto;border-right:0;border-bottom:3px solid var(--line)}
  .side.open{display:flex;min-height:0}
 }
-@media print{.side,.menub{display:none!important}.shell{display:block}}
+@media print{.side,.menub{display:none!important}.shell{display:block;background:none}}
+@media(max-width:900px){.shell{background:none}}
+.lib-top{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:6px 0 14px}
+.lib-top .srch{flex:1 1 320px;max-width:560px}
+.lib-top .srch input{font-size:18px;min-height:52px;padding-left:44px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%235d5269' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M14 14l6 6'/%3E%3C/svg%3E") no-repeat 14px center}
+.shelves{display:flex;gap:4px;border-bottom:3px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.shelves button{border:0;background:none;font-weight:900;padding:10px 14px;border-bottom:4px solid transparent;margin-bottom:-3px;min-height:44px;color:var(--mute)}
+.shelves button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--coral)}
+.shelves .n{font-weight:700;font-size:13px;background:var(--soft);border-radius:99px;padding:1px 8px;margin-left:6px;color:var(--ink)}
+.fl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.fl>span{font-weight:900;font-size:14px;color:var(--mute);min-width:64px}
+.shelf{margin:22px 0 6px}
+.shelf h3{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.shelf h3 small{font:700 14px Nunito,sans-serif;color:var(--mute)}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+@media(max-width:600px){.covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cv-art{height:96px;font-size:28px}}
+.cover{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;background:var(--card);border:3px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:4px 4px 0 var(--line);transition:transform .12s}
+.cover:hover{transform:translateY(-3px)}.cover:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.cv-art{overflow:hidden;white-space:nowrap;height:118px;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:10px;gap:4px;font-size:34px;line-height:1;border-bottom:3px solid var(--line);position:relative}
+.cv-art.one{grid-template-columns:1fr;font-size:56px}
+.cv-art img{max-width:48px;max-height:44px;object-fit:contain}.cv-art.one img{max-width:90px;max-height:90px}
+.cv-art .lt{font:700 30px Fredoka,sans-serif;color:#1d1626}
+.cv-badge{position:absolute;left:8px;bottom:-1px;background:var(--card);border:2px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;font:800 12px Nunito,sans-serif;padding:2px 8px;color:var(--ink)}
+.cv-mine{position:absolute;right:8px;top:8px;background:var(--coral);color:#fff;border:2px solid #1d1626;border-radius:99px;font:900 11px Nunito,sans-serif;padding:1px 8px}
+.cv-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cv-body b{font:600 18px/1.15 Fredoka,Nunito,sans-serif}
+.cv-body span{font-size:13px;font-weight:700;color:var(--mute)}
+.ty-choose{background:light-dark(#ece4fb,#3a2c55)}.ty-count{background:light-dark(#fff2c4,#4a3d14)}.ty-match{background:light-dark(#d9f3ee,#173f3a)}
+.ty-sort{background:light-dark(#ffe0d8,#4d241b)}.ty-write{background:light-dark(#e2f3d4,#25401a)}.ty-crops,.ty-pages{background:light-dark(#e9e6ee,#2f2a38)}
+.adet-hd{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.adet-hd .cv-art{width:130px;height:110px;border:3px solid var(--line);border-radius:14px;flex:none}
+.adet-prev{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px;max-height:300px;overflow:auto}
+.adet-prev li{display:flex;align-items:center;gap:10px;border:2px solid var(--soft);border-radius:12px;padding:8px 10px;font-weight:700}
+.adet-prev .q{flex:1}.adet-prev .tk{display:inline-flex;align-items:center;gap:6px}.adet-prev .tp{font-size:26px}.adet-prev .tp img{max-height:34px}
+.adet-prev .ar{color:var(--mute)}
+.libfoot{margin-top:30px;padding-top:14px;border-top:2px dashed var(--soft);display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-weight:700;font-size:14px}
 .hgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
 .hgo .hcard{border-width:3px;padding:20px;box-shadow:4px 4px 0 #1d1626}
 .hgo .hcard b{font-size:22px}
@@ -706,17 +742,74 @@ function drawPages(){
  $("#pages").innerHTML=sel.length?sel.map(P=>versionH(a,P,{})+(S.key?versionH(a,P,{key:true}):"")).join(""):`<div class="card empty">Pick at least one version on the left.</div>`;
 }
 
+const SHELF=[["R","🔢 Math"],["Q","📖 Reading and letters"],["T","📖 Reading and letters"],["S","✏️ Writing"],["L","🤝 Social and feelings"],["C","🗣️ Language"],["G","🗣️ Language"],["H","🗣️ Language"],["B","👀 Matching and visual"]];
+const SHELF_ORDER=["🗣️ Language","👀 Matching and visual","📖 Reading and letters","✏️ Writing","🔢 Math","🤝 Social and feelings","📄 From PDFs","📁 Other"];
+function shelfOf(a){if(a.src==="pdf")return "📄 From PDFs";const d=a.dom||[];for(const x of d){const f=SHELF.find(s=>s[0]===x);if(f)return f[1]}return "📁 Other"}
+function g1(x){x=String(x||"").replace(/[+\-=×÷]/g,"").trim();try{const it=new Intl.Segmenter().segment(x)[Symbol.iterator]().next();return it.value?it.value.segment:x}catch(e){return [...x][0]||""}}
+function coverPics(a){
+ if(a.type==="pages"||a.type==="crops"){const im=a.type==="crops"?((a.items||[])[0]||{}).q:"";return im?[{img:im}]:[{e:"📄"}]}
+ const out=[],add=o=>{if(!o)return;const t=tok(o);const c=picOf(t);if(c)out.push({img:c});else if(t.p)out.push({e:g1(t.p)})};
+ (a.items||[]).forEach(r=>{if(out.length>=4)return;if(a.type==="count")add("|"+r[0]);else if(a.type==="write")add(r);else if(a.type==="match"||a.type==="sort")add(r[0]);else{add("|"+(r[1]||""));if(!r[1])add(r[2])}});
+ return out.slice(0,4);
+}
+function coverArt(a,cls=""){const P=coverPics(a);const n=P.length;
+ const inner=n?P.map(x=>x.img?`<img src="${esc(x.img)}" alt="">`:`<span>${esc(x.e)}</span>`).join(""):`<span class="lt">${esc((a.title||"?").trim()[0]||"?")}</span>`;
+ return `<div class="cv-art ty-${esc(a.type)}${n<=1?" one":""} ${cls}" aria-hidden="true">${n===3?inner+"<span></span>":inner}</div>`}
+function actCount(a){return a.type==="pages"?(a.pages||[]).length+" pages":(a.items||[]).length+" items"}
 function activitiesView(){
  tabs("activities");
- const f=S.filt||[];
- const L=acts().filter(a=>!f.length||f.some(d=>(a.dom||[]).includes(d))).filter(a=>!S.q||(a.title+" "+(a.std||"")).toLowerCase().includes(S.q.toLowerCase()));
- const used=[...new Set(acts().flatMap(a=>a.dom||[]))].sort();
- V().innerHTML=`<div class="sect"><h2>Activities</h2><p>The starter bank plus anything you make. Each activity becomes every version you choose.</p>
- <div class="row" style="margin:0 0 12px"><button class="btn" data-a="newact">+ New activity</button><button class="btn pl" data-a="newpdf">+ From a PDF</button><button class="btn pl" data-a="newpages">+ PDF to write on</button><button class="btn gh" data-a="expacts">Copy my activities backup</button><button class="btn gh" data-a="impshow">Restore a backup</button></div>
+ const f=S.filt||[],ft=S.filtT||[],src=S.fsrc||"all",q=(S.q||"").toLowerCase();
+ const ALL=acts();
+ const bySrc=x=>src==="all"||x.src===src;
+ const L=ALL.filter(bySrc).filter(a=>!f.length||f.some(d=>(a.dom||[]).includes(d))).filter(a=>!ft.length||ft.includes(a.type)).filter(a=>!q||(a.title+" "+(a.std||"")+" "+(TYPES[a.type]||"")).toLowerCase().includes(q));
+ const used=[...new Set(ALL.filter(bySrc).flatMap(a=>a.dom||[]))].sort();
+ const types=[...new Set(ALL.filter(bySrc).map(a=>a.type))];
+ const cnt=k=>ALL.filter(a=>k==="all"||a.src===k).length;
+ const shelfTab=(k,lab)=>(k==="all"||cnt(k))?`<button data-fs="${k}" aria-pressed="${src===k}">${lab}<span class="n">${cnt(k)}</span></button>`:"";
+ const groups={};L.forEach(a=>(groups[shelfOf(a)]=groups[shelfOf(a)]||[]).push(a));
+ const card=a=>`<button class="cover" data-aopen="${esc(a.id)}" aria-label="${esc(a.title)}, ${esc(TYPES[a.type]||a.type)}">${coverArt(a)}<div class="cv-body"><b>${esc(a.title)}</b><span>${esc(TYPES[a.type]||a.type)} · ${actCount(a)}</span>${a.std?`<span>${esc(a.std)}</span>`:""}</div></button>`
+  .replace('<div class="cv-art',`<div class="cv-art`).replace(/(<div class="cv-art[^>]*>)/,`$1${a.src==="mine"?'<span class="cv-mine">Mine</span>':""}<span class="cv-badge">${esc(TYPES[a.type]||a.type)}</span>`);
+ const anyF=f.length||ft.length||q;
+ V().innerHTML=`<div class="sect"><h2>Activity Library</h2><p>Browse the starter bank and everything you've made. Open an activity to preview it, print it, or play it.</p>
+ <div class="lib-top"><label class="srch"><span class="note" style="display:block;margin:0 0 4px">Search the library</span><input type="text" id="q" value="${esc(S.q||"")}" placeholder="Try colors, K.CC or sort"></label><button class="btn" data-a="libadd">+ Add an activity</button></div>
+ <div class="shelves" role="group" aria-label="Show">${shelfTab("all","All")}${shelfTab("bank","Starter bank")}${shelfTab("mine","Made by me")}${shelfTab("pdf","From PDFs")}</div>
+ <div class="fl"><span>Subject</span>${used.map(d=>`<button class="chip" data-f="${d}" aria-pressed="${f.includes(d)}" title="ABLLS-R ${d}">${esc(M4U.domains[d]||d)}</button>`).join("")}</div>
+ <div class="fl"><span>Type</span>${types.map(t=>`<button class="chip" data-ft="${t}" aria-pressed="${ft.includes(t)}">${esc(TYPES[t]||t)}</button>`).join("")}${anyF?`<button class="chip" data-fclear="1" style="border-style:dashed">✕ Clear filters</button>`:""}</div>
+ ${L.length?SHELF_ORDER.filter(k=>groups[k]).map(k=>`<section class="shelf"><h3>${k}<small>${groups[k].length}</small></h3><div class="covers">${groups[k].map(card).join("")}</div></section>`).join(""):`<p class="empty" style="margin-top:20px">Nothing on the shelf matches. <button class="btn gh sm" data-fclear="1">Clear filters</button></p>`}
  <div id="imp"></div>
- <label style="display:block;max-width:420px;margin-bottom:8px"><span class="note" style="display:block;margin:0 0 4px">Search</span><input type="text" id="q" value="${esc(S.q||"")}" placeholder="Search titles and standards"></label>
- <div class="note" style="margin-bottom:4px">Filter by ABLLS-R domain (pick more than one):</div><div class="chips" style="margin-bottom:14px">${used.map(d=>`<button class="chip" data-f="${d}" aria-pressed="${f.includes(d)}">${d}: ${esc(M4U.domains[d]||"")}</button>`).join("")}</div>
- <div class="grid">${L.map(a=>`<article class="card ac"><h3>${esc(a.title)}</h3><p>${esc(TYPES[a.type]||a.type)} · ${a.type==="pages"?(a.pages||[]).length+" pages":(a.items||[]).length+" items"}${a.src==="mine"?" · Mine":a.src==="pdf"?" · From a PDF":""}</p><p>${esc(a.std||"")}</p><div>${domTags(a)}</div><div class="row">${a.type==="pages"?"":`<button class="btn sm" data-use="${esc(a.id)}">Print versions</button>`}<button class="btn pl sm" data-play="${esc(a.id)}">Play</button>${a.src==="pdf"?`${a.type==="pages"?"":`<button class="btn gh sm" data-pedit2="${esc(a.id)}">Edit</button>`}<button class="btn gh sm" data-pdel2="${esc(a.id)}">Delete</button>`:a.src==="mine"?`<button class="btn gh sm" data-edit="${esc(a.id)}">Edit</button><button class="btn gh sm" data-ashare="${esc(a.id)}">🔗 Share</button><button class="btn gh sm" data-del="${esc(a.id)}">Delete</button>`:`<button class="btn gh sm" data-dup="${esc(a.id)}">Copy and edit</button>`}</div></article>`).join("")||`<p class="empty">No activities match.</p>`}</div></div>`;
+ <div class="libfoot"><span>Backup:</span><button class="btn gh sm" data-a="expacts">Copy my activities backup</button><button class="btn gh sm" data-a="impshow">Restore a backup</button></div></div>`;
+}
+function actProxy(ds){const b=document.createElement("button");Object.assign(b.dataset,ds);b.hidden=true;V().appendChild(b);b.click();b.remove()}
+function libAdd(){
+ const box=mmOpen(`<div id="adet"><h2 style="font-size:26px;margin-bottom:6px">Add an activity</h2><p class="note" style="margin:0 0 14px">Pick how you want to start.</p>
+ <div class="hgrid" style="margin:0"><button class="hcard" style="text-align:left;cursor:pointer" data-px="a:newact"><b>✍️ Type it in</b><span>Questions, counting, matching, sorting or word writing.</span></button>
+ <button class="hcard" style="text-align:left;cursor:pointer" data-px="a:newpdf"><b>✂️ From a PDF</b><span>Cut questions and answers out of a worksheet you have.</span></button>
+ <button class="hcard" style="text-align:left;cursor:pointer" data-px="a:newpages"><b>📝 PDF to write on</b><span>Students write right on the pages, on screen.</span></button></div>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gh" data-px="close">Cancel</button></div></div>`);
+ box.querySelector("#adet").onclick=adetClick;
+}
+function adetClick(e){const t=e.target.closest("[data-px]");if(!t)return;const v=t.dataset.px;
+ if(v==="close"){mmClose();return}
+ const i=v.indexOf(":"),k=v.slice(0,i),id=v.slice(i+1);
+ if((k==="del"||k==="pdel2")&&!t.dataset.sure){t.dataset.sure=1;t.textContent="Tap again to delete";return}
+ mmClose();const ds={};ds[k]=id;if(k==="del"||k==="pdel2")ds.sure="1";actProxy(ds);
+}
+function actDetail(id){
+ const a=acts().find(x=>x.id===id);if(!a)return;
+ let prev="";
+ if(a.type==="pages")prev=`<p class="note">${(a.pages||[]).length} PDF pages for students to write on.</p>`;
+ else{const N=norm(a).items;prev=`<ol class="adet-prev">${N.slice(0,8).map(it=>{
+   const left=it.cnt?`<span class="tk"><span class="tp">${esc(it.cnt.pic)}</span><span>× ${it.cnt.n}</span></span>`:it.qimg?`<img src="${esc(it.qimg)}" alt="" style="max-height:44px">`:`${it.pp?tk({t:"",p:it.pp},"pic"):""} ${esc(it.p||"")}`;
+   return `<li><span class="q">${left}</span><span class="ar">→</span>${tk(Object.assign({ok:true},it.a),"picword")}</li>`}).join("")}</ol>${N.length>8?`<p class="note">+ ${N.length-8} more</p>`:""}`}
+ const src=a.src==="mine"?"Made by me":a.src==="pdf"?"From a PDF":"Starter bank";
+ const more=a.src==="pdf"?`${a.type==="pages"?"":`<button class="btn gh sm" data-px="pedit2:${esc(a.id)}">Edit</button>`}<button class="btn gh sm" data-px="pdel2:${esc(a.id)}">Delete</button>`
+  :a.src==="mine"?`<button class="btn gh sm" data-px="edit:${esc(a.id)}">Edit</button><button class="btn gh sm" data-px="ashare:${esc(a.id)}">🔗 Share</button><button class="btn gh sm" data-px="dup:${esc(a.id)}">Make a copy</button><button class="btn gh sm" data-px="del:${esc(a.id)}">Delete</button>`
+  :`<button class="btn gh sm" data-px="dup:${esc(a.id)}">Copy and edit</button>`;
+ const box=mmOpen(`<div id="adet"><div class="adet-hd">${coverArt(a)}<div><h2 style="font-size:28px">${esc(a.title)}</h2><p class="note" style="margin:4px 0">${esc(TYPES[a.type]||a.type)} · ${actCount(a)} · ${src}</p>${a.std?`<p style="margin:0;font-weight:700">${esc(a.std)}</p>`:""}<div style="margin-top:4px">${domTags(a)}</div></div></div>
+ ${a.dir?`<p style="margin:0;font-weight:800">Directions: ${esc(a.dir)}</p>`:""}${prev}
+ <div class="row" style="gap:10px">${a.type==="pages"?"":`<button class="btn" data-px="use:${esc(a.id)}">🖨️ Print versions</button>`}<button class="btn pl" data-px="play:${esc(a.id)}">▶️ Play</button></div>
+ <div class="row" style="margin-top:12px;gap:8px">${more}<button class="btn gh sm" data-px="close" style="margin-left:auto">Close</button></div></div>`);
+ box.querySelector("#adet").onclick=adetClick;
 }
 
 const FMT={
@@ -1440,6 +1533,11 @@ document.addEventListener("click",e=>{
  if(d.pdi!==undefined){PD.act.items.splice(+d.pdi,1);drawItems();return}
  if(d.pedit2){pdfView(PDFA.find(x=>x.id===d.pedit2));return}
  if(d.pdel2){if(t.dataset.sure){idbDel(d.pdel2).finally(()=>{PDFA=PDFA.filter(x=>x.id!==d.pdel2);activitiesView()})}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
+ if(d.aopen){actDetail(d.aopen);return}
+ if(a==="libadd"){libAdd();return}
+ if(d.ft){const f=S.filtT||[];S.filtT=f.includes(d.ft)?f.filter(x=>x!==d.ft):f.concat(d.ft);save();activitiesView();return}
+ if(d.fs){S.fsrc=d.fs;save();activitiesView();return}
+ if(d.fclear){S.filt=[];S.filtT=[];S.q="";save();activitiesView();return}
  if(d.f){const f=S.filt||[];S.filt=f.includes(d.f)?f.filter(x=>x!==d.f):f.concat(d.f);save();activitiesView();return}
  if(d.use){S.act=d.use;save();location.hash="print";return}
  if(d.dup){const s=actBy(d.dup);const c=JSON.parse(JSON.stringify(s));c.id="my-"+uid();c.title=s.title+" (my copy)";delete c.src;editView(c);return}

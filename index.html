@@ -318,6 +318,34 @@ html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;c
 .form label>span{display:block;font-weight:900;margin-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
 .fmt{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+/* easy item editor */
+.ie{display:grid;gap:10px}
+.ie-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ie-head b{font-weight:900}.ie-head .note{margin:0}
+.ie-list{display:grid;gap:8px}
+.ie-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.ie-row.ie-dragging,.ie-grow.ie-dragging,.step-row.ie-dragging{opacity:.85;box-shadow:4px 4px 0 var(--coral);outline:3px dashed var(--coral);position:relative;z-index:2}
+.ie-drag{touch-action:none;cursor:grab;border:0;background:transparent;font-size:22px;line-height:1;padding:8px 4px;color:#6b5a80;align-self:center}.ie-drag:active{cursor:grabbing}
+.ie-n{font-weight:900;min-width:20px;text-align:center;padding-top:10px;color:#6b5a80}
+.ie-body{display:grid;gap:6px;min-width:0}
+.ie-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.ie-line .ie-in{flex:1 1 140px;min-width:0;min-height:40px}
+.ie-line.ok .ie-lab{color:#2f7d32}.ie-line.no .ie-lab{color:#b4412e}
+.ie-lab{font-weight:900;font-size:13px;min-width:64px}
+.ie-pic.empty{font-size:13px;color:#6b5a80;border-style:dashed}
+.ie-arrow{font-weight:900;font-size:18px}
+.ie-wrongs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1;min-width:0}
+.ie-w{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:12px;padding:3px 4px 3px 3px}.ie-w .ic-btn{width:40px;height:38px;font-size:1.2em}.ie-w .ie-in{width:110px;min-height:36px}
+.ie-x{border:0;background:transparent;font-size:20px;font-weight:900;line-height:1;padding:4px 6px;cursor:pointer;color:#6b5a80}
+.ie-step{display:inline-flex;align-items:center;gap:4px}.ie-num{width:64px;flex:none!important;text-align:center}
+.ie-g{flex:1 1 140px;min-height:40px}
+.ie-tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:96px}
+.ie-t{width:40px;height:36px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:16px;cursor:pointer;padding:0}.ie-t:disabled{opacity:.35;cursor:default}.ie-del:hover{background:#fde8e4}
+.ie-groups{background:var(--soft);border-radius:12px;padding:10px 12px}.ie-glist{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.ie-grow{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:3px 4px}.ie-grow .ie-in{width:130px;min-height:38px}.ie-grow .ie-drag{padding:4px 2px;font-size:18px}
+.ie-foot{align-items:center}.ie-foot .note{margin:0}
+#ie textarea{width:100%;min-height:160px}
+.libtoast{display:flex;align-items:center;gap:12px}.ut-btn{background:var(--yel);color:#1d1626;border:2px solid #1d1626;border-radius:10px;font-weight:900;padding:6px 12px;cursor:pointer;font:inherit;font-weight:900}
+@media(max-width:560px){.ie-row{grid-template-columns:auto minmax(0,1fr);}.ie-n{display:none}.ie-tools{grid-column:1/-1;max-width:none;justify-content:flex-start}.ie-lab{min-width:0;width:100%}}
+
 .fmt code{font-weight:900}
 .sugg{background:var(--soft);border-radius:12px;padding:12px;font-weight:700}
 .sugg b{font-family:Fredoka;font-size:20px;font-weight:600;display:block;margin-bottom:4px}
@@ -810,8 +838,8 @@ function libAdd(){
 function adetClick(e){const t=e.target.closest("[data-px]");if(!t)return;const v=t.dataset.px;
  if(v==="close"){mmClose();return}
  const i=v.indexOf(":"),k=v.slice(0,i),id=v.slice(i+1);
- if((k==="del"||k==="pdel2")&&!t.dataset.sure){t.dataset.sure=1;t.textContent="Tap again to delete";return}
- mmClose();const ds={};ds[k]=id;if(k==="del"||k==="pdel2")ds.sure="1";actProxy(ds);
+ if(k==="pdel2"&&!t.dataset.sure){t.dataset.sure=1;t.textContent="Tap again to delete";return}
+ mmClose();const ds={};ds[k]=id;if(k==="pdel2")ds.sure="1";actProxy(ds);
 }
 function actDetail(id){
  const a=acts().find(x=>x.id===id);if(!a)return;
@@ -855,11 +883,13 @@ function fromLines(type,txt){
 let ED=null;
 function editView(a){
  ED=a?JSON.parse(JSON.stringify(a)):{id:"my-"+uid(),title:"",type:"choose",dir:"",std:"",dom:[],items:[],cats:[]};
- ED._isEdit=!!(a&&MY.some(x=>x.id===a.id));ED._txt=toLines(ED);
+ ED._isEdit=!!(a&&MY.some(x=>x.id===a.id));ED._paste=false;ED._rows=rowsFrom(ED.type,ED.items);ED._cats=(ED.cats||[]).map(c=>{const o=tok(c);return {t:o.t,p:o.p}});
+ if(ED.type==="sort")while(ED._cats.length<2)ED._cats.push({t:"",p:""});
+ while(ED._rows.length<(a?1:3))ED._rows.push(ieBlank(ED.type,ED._rows[ED._rows.length-1]));
  if(location.hash!=="#activities"){location.hash="activities";return}
  activitiesView();
 }
-function makerSync(){if(!ED||!$("#edf"))return;ED.title=$("#e-title").value;ED.type=$("#e-type").value;ED.dir=$("#e-dir").value;ED.std=$("#e-std").value;ED.cats=$("#e-cats").value.split(",").map(x=>x.trim()).filter(Boolean);ED._txt=$("#e-items").value}
+function makerSync(){if(!ED||!$("#edf"))return;ED.title=$("#e-title").value;ED.dir=$("#e-dir").value;ED.std=$("#e-std").value;if(ED._paste&&$("#e-items"))ED._txt=$("#e-items").value}
 function makerHTML(){
  return `<section class="maker" id="maker" aria-label="Make an activity"><div class="mk-hd"><h3>${ED._isEdit?"✏️ Edit activity":"✍️ Make an activity"}</h3><button class="btn gh sm" type="button" data-a="cancel">✕ Close</button></div>
  <div class="mk-grid"><form class="form" id="edf">
@@ -868,15 +898,143 @@ function makerHTML(){
  <label><span>Directions</span><input type="text" id="e-dir" value="${esc(ED.dir)}" placeholder="Find the animal."></label></div>
  <label><span>Standard or skill note</span><input type="text" id="e-std" value="${esc(ED.std||"")}" placeholder="K.CC: count to tell how many"></label>
  <div><span style="font-weight:900;display:block;margin-bottom:4px">Subjects (ABLLS-R, pick all that fit)</span><div class="chips">${Object.keys(M4U.domains).map(d=>`<button type="button" class="chip" data-dom="${d}" aria-pressed="${(ED.dom||[]).includes(d)}" title="ABLLS-R ${d}">${esc(M4U.domains[d])}</button>`).join("")}</div></div>
- <label id="catw" ${ED.type==="sort"?"":"hidden"}><span>Groups (sort only), separated by commas</span><input type="text" id="e-cats" value="${esc((ED.cats||[]).join(", "))}" placeholder="fruit|🍎, vegetable|🥕"></label>
- <div class="fmt" id="fmt">${FMT[ED.type]||""}</div>
- <label><span>Items</span><textarea id="e-items" rows="7">${esc(ED._txt||"")}</textarea></label>
+ ${ieHTML()}
  <div class="row"><button class="btn" type="submit">${ED._isEdit?"Save changes":"Add to my library"}</button><button class="btn gh" type="button" data-a="cancel">Cancel</button></div><p class="note" id="emsg"></p></form>
  <aside class="mk-prev"><div class="note" style="margin-bottom:6px">How it will look on the shelf</div><div id="mkprev"></div></aside></div></section>`;
 }
+/* ---------- easy item editor: rows instead of typed codes ---------- */
+/* ED._rows holds the items as plain rows while editing; ED._cats holds sort groups. They turn back into
+   the saved item format (rowsTo) only when the activity is saved, so old activities and the bank are unchanged. */
+const ieT=(t,p)=>{t=String(t??"").trim();p=String(p??"").trim();return p?t+"|"+p:t};
+function rowsFrom(type,items){const it=items||[];
+ if(type==="count")return it.map(r=>({p:r[0]||"",n:+r[1]||1}));
+ if(type==="match")return it.map(r=>{const L=tok(r[0]),R=tok(r[1]);return {lt:L.t,lp:L.p,rt:R.t,rp:R.p}});
+ if(type==="sort")return it.map(r=>{const x=tok(r[0]);return {t:x.t,p:x.p,g:+r[1]||0}});
+ if(type==="write")return it.map(r=>{const x=tok(r);return {t:x.t,p:x.p}});
+ return it.map(r=>{const A=tok(r[2]);return {q:r[0]||"",qp:r[1]||"",t:A.t,p:A.p,w:(r[3]||[]).map(x=>{const o=tok(x);return {t:o.t,p:o.p}})}})}
+function rowsTo(type,rows){rows=rows||[];
+ if(type==="count")return rows.filter(r=>r.p&&+r.n>0).map(r=>[r.p,Math.min(20,Math.round(+r.n))]);
+ if(type==="match")return rows.filter(r=>(r.lt||r.lp)&&(r.rt||r.rp)).map(r=>[ieT(r.lt,r.lp),ieT(r.rt,r.rp)]);
+ if(type==="sort")return rows.filter(r=>r.t||r.p).map(r=>[ieT(r.t,r.p),+r.g||0]);
+ if(type==="write")return rows.filter(r=>String(r.t||"").trim()).map(r=>ieT(r.t,r.p));
+ const dq=String(ED&&ED.dir||"").trim();
+ return rows.filter(r=>(String(r.q||"").trim()||r.qp||dq)&&(String(r.t||"").trim()||r.p)).map(r=>[String(r.q||"").trim()||(r.qp?"":dq),r.qp||"",ieT(r.t,r.p),(r.w||[]).filter(x=>String(x.t||"").trim()||x.p).map(x=>ieT(x.t,x.p))])}
+function catsTo(){return (ED._cats||[]).filter(c=>String(c.t||"").trim()||c.p).map(c=>ieT(c.t,c.p))}
+function ieBlank(type,after){
+ if(type==="count")return {p:after&&after.p||"",n:3};
+ if(type==="match")return {lt:"",lp:"",rt:"",rp:""};
+ if(type==="sort")return {t:"",p:"",g:after?after.g||0:0};
+ if(type==="write")return {t:"",p:""};
+ return {q:after&&after.q||"",qp:"",t:"",p:"",w:[]}}
+/* keep words and pictures when the type changes */
+function ieMain(type,r){if(type==="count")return {t:"",p:r.p};if(type==="match")return {t:r.lt,p:r.lp};return {t:r.t,p:r.p}}
+function ieRetype(nt){const old=ED.type;if(old===nt)return;
+ if(ED._paste&&$("#e-items")){ED._txt=$("#e-items").value;ED._rows=ieFromPaste(ED._txt)}
+ const keep=(ED._rows||[]).map(r=>ieMain(old,r)).filter(m=>String(m.t||"").trim()||m.p);
+ ED._stash=ED._stash||{};ED._stash[old]=JSON.parse(JSON.stringify(ED._rows||[]));const st=ED._stash[nt]||[];
+ ED.type=nt;ED._rows=keep.map((m,i)=>{const s=st.find(x=>{const a=ieMain(nt,x);return a.t===m.t&&a.p===m.p});if(s)return JSON.parse(JSON.stringify(s));const b=ieBlank(nt);if(nt==="count")b.p=m.p||"";else if(nt==="match"){b.lt=m.t;b.lp=m.p}else{b.t=m.t;b.p=m.p}return b});
+ while(ED._rows.length<2)ED._rows.push(ieBlank(nt,ED._rows[ED._rows.length-1]));
+ if(nt==="sort"&&!(ED._cats||[]).length)ED._cats=[{t:"",p:""},{t:"",p:""}];
+ if(ED._paste)ED._txt=iePasteText();ieRender()}
+/* uploaded photos are long codes, so the paste box shows them as [photo 1] and puts them back after */
+function iePasteText(){ED._ph={};let n=0;const items=rowsTo(ED.type,ED._rows);
+ return toLines({type:ED.type,items}).replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+/g,m=>{const k="[photo "+(++n)+"]";ED._ph[k]=m;return k})}
+function ieFromPaste(txt){const ph=ED._ph||{};let rows=rowsFrom(ED.type,fromLines(ED.type,txt));
+ const fix=o=>{for(const k in o){if(typeof o[k]==="string"&&ph[o[k]])o[k]=ph[o[k]];else if(o[k]&&typeof o[k]==="object")fix(o[k])}};rows.forEach(fix);return rows}
+
+function iePic(v,f,extra=""){return `<button type="button" class="ic-btn ie-pic${v?"":" empty"}" data-ie="pic" data-f="${f}"${extra} title="${v?"Change picture":"Add a picture"}" aria-label="${v?"Change picture":"Add a picture"}">${v?iconH(v):"＋"}</button>`}
+/* picture for a word: words already pictured in the starter bank, my activities and the groups, then the icon bank */
+let ieWP=null;function wordPic(text){const w=String(text||"").trim().toLowerCase();if(!w)return "";
+ if(!ieWP){ieWP={};const add=s=>{if(typeof s!=="string")return;const o=tok(s);if(o.t&&o.p&&!o.p.startsWith("data:"))ieWP[o.t.toLowerCase()]=ieWP[o.t.toLowerCase()]||o.p};
+  const walk=x=>{if(Array.isArray(x))x.forEach(walk);else add(x)};(M4U.bank||[]).concat(MY||[]).forEach(a=>{walk(a.items||[]);walk(a.cats||[])})}
+ return ieWP[w]||ieWP[w.replace(/s$/,"")]||iconFor(w)||""}
+function ieAutoPics(){let n=0;const fill=(o,tk,pk)=>{if(!o[pk]&&String(o[tk]||"").trim()){const v=wordPic(o[tk]);if(v){o[pk]=v;n++}}};
+ (ED._rows||[]).forEach(r=>{if(ED.type==="match"){fill(r,"lt","lp");fill(r,"rt","rp")}else if(ED.type!=="count"){fill(r,"t","p");(r.w||[]).forEach(w=>fill(w,"t","p"))}});
+ (ED._cats||[]).forEach(c=>fill(c,"t","p"));return n}
+function ieIn(f,v,ph,lab,cls=""){return `<input type="text" class="ie-in ${cls}" data-f="${f}" value="${esc(v||"")}" placeholder="${esc(ph)}" aria-label="${esc(lab)}">`}
+function ieRowBody(type,r,i){
+ if(type==="count")return `<div class="ie-line">${iePic(r.p,"p")}<span class="ie-lab">How many?</span><span class="ie-step"><button type="button" class="chip" data-ie="nminus" aria-label="One less">−</button><input type="number" min="1" max="20" class="ie-in ie-num" data-f="n" value="${esc(r.n)}" aria-label="How many"><button type="button" class="chip" data-ie="nplus" aria-label="One more">＋</button></span></div>`;
+ if(type==="match")return `<div class="ie-line ie-pair">${iePic(r.lp,"lp")}${ieIn("lt",r.lt,"hot","Left side")}<span class="ie-arrow">↔</span>${iePic(r.rp,"rp")}${ieIn("rt",r.rt,"cold","Matches with")}</div>`;
+ if(type==="sort"){const C=ED._cats||[];return `<div class="ie-line">${iePic(r.p,"p")}${ieIn("t",r.t,"banana","Item")}<span class="ie-arrow">→</span><select class="ie-in ie-g" data-f="g" aria-label="Group">${C.map((c,k)=>`<option value="${k}" ${+r.g===k?"selected":""}>${esc((c.p?c.p+" ":"")+(c.t||"Group "+(k+1)))}</option>`).join("")}</select></div>`}
+ if(type==="write")return `<div class="ie-line">${iePic(r.p,"p")}${ieIn("t",r.t,"cat","Word")}</div>`;
+ return `<div class="ie-line"><span class="ie-lab">Question</span>${iePic(r.qp,"qp")}${ieIn("q",r.q,ED.dir||"Find the dog.","Question")}</div>
+ <div class="ie-line ok"><span class="ie-lab">✓ Right</span>${iePic(r.p,"p")}${ieIn("t",r.t,"dog","Right answer")}</div>
+ <div class="ie-line no"><span class="ie-lab">✗ Wrong</span><div class="ie-wrongs">${(r.w||[]).map((w,k)=>`<span class="ie-w" data-w="${k}">${iePic(w.p,"wp",` data-w="${k}"`)}<input type="text" class="ie-in" data-f="wt" data-w="${k}" value="${esc(w.t||"")}" placeholder="cat" aria-label="Wrong answer ${k+1}"><button type="button" class="ie-x" data-ie="wdel" data-w="${k}" title="Remove" aria-label="Remove wrong answer">×</button></span>`).join("")}<button type="button" class="chip ie-wadd" data-ie="wadd">＋ Wrong answer</button></div></div>`}
+function ieRow(r,i,n){return `<div class="ie-row" data-i="${i}"><button type="button" class="ie-drag" data-ie="drag" title="Drag to move" aria-label="Drag to move item ${i+1}">⠿</button><span class="ie-n">${i+1}</span><div class="ie-body">${ieRowBody(ED.type,r,i)}</div><div class="ie-tools"><button type="button" class="ie-t" data-ie="up" title="Move up" aria-label="Move up" ${i?"":"disabled"}>↑</button><button type="button" class="ie-t" data-ie="down" title="Move down" aria-label="Move down" ${i<n-1?"":"disabled"}>↓</button><button type="button" class="ie-t" data-ie="dup" title="Make a copy" aria-label="Copy item">⧉</button><button type="button" class="ie-t ie-del" data-ie="del" title="Delete" aria-label="Delete item">🗑</button></div></div>`}
+function ieCats(){const C=ED._cats||[];return `<div class="ie-groups"><div class="ie-head"><b>Groups</b><span class="note">Sort into these. Drag ⠿ to reorder.</span></div><div class="ie-glist" id="ie-glist">${C.map((c,k)=>`<div class="ie-grow" data-g="${k}"><button type="button" class="ie-drag" data-ie="gdrag" title="Drag to move" aria-label="Drag to move group">⠿</button>${iePic(c.p,"cp",` data-g="${k}"`)}<input type="text" class="ie-in" data-f="ct" data-g="${k}" value="${esc(c.t||"")}" placeholder="${k?"vegetable":"fruit"}" aria-label="Group ${k+1}"><button type="button" class="ie-x" data-ie="gdel" data-g="${k}" title="Remove group" aria-label="Remove group">×</button></div>`).join("")}<button type="button" class="chip" data-ie="gadd">＋ Group</button></div></div>`}
+function ieHTML(){
+ if(ED._paste)return `<div id="ie" class="ie"><div class="ie-head"><b>Items</b><button type="button" class="btn gh sm" data-ie="list" style="margin-left:auto">✅ Back to the item list</button></div>${ED.type==="sort"?ieCats():""}<div class="fmt">${FMT[ED.type]||""}</div><textarea id="e-items" rows="8" aria-label="Items, one per line">${esc(ED._txt||"")}</textarea></div>`;
+ const R=ED._rows||[];
+ return `<div id="ie" class="ie">${ED.type==="sort"?ieCats():""}<div class="ie-head"><b>Items</b><span class="note" id="ie-cnt">${rowsTo(ED.type,R).length} ready</span><span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${ED.type==="count"?"":`<button type="button" class="btn gh sm" data-ie="autopic" title="Add pictures to answers that don't have one yet">✨ Fill in pictures</button>`}<button type="button" class="btn gh sm" data-ie="paste" title="Type or paste many at once">📋 Paste a list</button></span></div>
+ <div class="ie-list" id="ie-list">${R.map((r,i)=>ieRow(r,i,R.length)).join("")}</div>
+ <div class="row ie-foot"><button type="button" class="btn alt" data-ie="add">＋ Add item</button><span class="note">Press Enter to add the next one. Empty rows are skipped.</span></div></div>`}
+function ieRender(){const el=$("#ie");if(!el)return;el.outerHTML=ieHTML();makerPrev()}
+function ieList(focusI,focusSel){const L=$("#ie-list");if(!L){ieRender();return}const R=ED._rows;L.innerHTML=R.map((r,i)=>ieRow(r,i,R.length)).join("");
+ if(focusI!=null){const row=L.querySelector(`[data-i="${focusI}"]`);if(row){const f=row.querySelector(focusSel||"input");if(f){f.focus();if(f.select&&!f.value)f.select()}row.scrollIntoView({block:"nearest"})}}
+ makerPrev()}
+function ieAdd(at,from){const R=ED._rows;const r=ieBlank(ED.type,from||R[R.length-1]);R.splice(at,0,r);
+ ieList(at,ED.type==="choose"?(r.q||String(ED.dir||"").trim()?'[data-f="t"]':'[data-f="q"]'):ED.type==="count"?'[data-f="n"]':'input[type="text"]')}
+
+/* undo toast: deletes happen right away and can be brought back */
+function undoToast(msg,undo){document.querySelectorAll(".libtoast").forEach(x=>x.remove());const t=document.createElement("div");t.className="libtoast";t.setAttribute("role","status");
+ t.innerHTML=`<span>${esc(msg)}</span><button type="button" class="ut-btn">↩ Undo</button>`;document.body.appendChild(t);
+ const tm=setTimeout(()=>t.remove(),7000);t.querySelector("button").onclick=()=>{clearTimeout(tm);t.remove();undo()}}
+
+/* drag to reorder: works with a mouse, a finger or a pen. onDone gets the new order of old indexes. */
+function dragSort(e,handle,rowSel,onDone){
+ const row=handle.closest(rowSel),list=row&&row.parentNode;if(!row)return;e.preventDefault();
+ const rows=[...list.querySelectorAll(":scope>"+rowSel)];const start=rows.indexOf(row);row.classList.add("ie-dragging");
+ let scr=0;const scroll=()=>{if(scr){window.scrollBy(0,scr);raf=requestAnimationFrame(scroll)}};let raf=0;
+ const mv=ev=>{const y=ev.clientY;scr=y<70?-10:y>innerHeight-70?10:0;if(scr&&!raf)raf=requestAnimationFrame(scroll);if(!scr){cancelAnimationFrame(raf);raf=0}
+  const others=[...list.querySelectorAll(":scope>"+rowSel)].filter(x=>x!==row);const nx=others.find(x=>{const b=x.getBoundingClientRect();return y<b.top+b.height/2});
+  if(nx){if(row.nextSibling!==nx)list.insertBefore(row,nx)}else{const last=others[others.length-1];if(last&&last.nextSibling!==row)last.after(row)}};
+ const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);cancelAnimationFrame(raf);row.classList.remove("ie-dragging");
+  const order=[...list.querySelectorAll(":scope>"+rowSel)].map(x=>rows.indexOf(x));if(order.some((v,k)=>v!==k))onDone(order,order.indexOf(start))};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}
+
+function ieBind(){const el=$("#ie");if(!el||el._on)return;el._on=1;
+ el.addEventListener("pointerdown",e=>{const h=e.target.closest(".ie-drag");if(!h)return;
+  if(h.dataset.ie==="gdrag")return dragSort(e,h,".ie-grow",order=>{const C=ED._cats;ED._cats=order.map(k=>C[k]);ED._rows.forEach(r=>r.g=order.indexOf(+r.g));ieRender()});
+  dragSort(e,h,".ie-row",(order,at)=>{const R=ED._rows;ED._rows=order.map(k=>R[k]);ieList()})});
+ el.addEventListener("click",e=>{const b=e.target.closest("[data-ie]");if(!b)return;e.stopPropagation();e.preventDefault();
+  const k=b.dataset.ie,row=b.closest(".ie-row"),i=row?+row.dataset.i:-1,R=ED._rows,r=R[i];
+  if(k==="add")return ieAdd(R.length);
+  if(k==="autopic"){const n=ieAutoPics();ieRender();toastLib(n?`Added ${n} picture${n===1?"":"s"}. Tap any picture to change it.`:"No matches found. Tap ＋ next to a word to pick a picture.");return}
+  if(k==="paste"){ED._txt=iePasteText();ED._paste=true;ieRender();const ta=$("#e-items");if(ta)ta.focus();return}
+  if(k==="list"){ED._rows=ieFromPaste($("#e-items").value);while(ED._rows.length<2)ED._rows.push(ieBlank(ED.type));ED._paste=false;ieRender();return}
+  if(k==="gadd"){ED._cats.push({t:"",p:""});ieRender();const L=document.querySelectorAll('#ie-glist [data-f="ct"]');L[L.length-1].focus();return}
+  if(k==="gdel"){const g=+b.dataset.g,old=JSON.parse(JSON.stringify({c:ED._cats,r:ED._rows}));ED._cats.splice(g,1);ED._rows.forEach(x=>{if(+x.g===g)x.g=0;else if(+x.g>g)x.g--});ieRender();undoToast("Group removed.",()=>{ED._cats=old.c;ED._rows=old.r;ieRender()});return}
+  if(k==="pic"){const f=b.dataset.f,w=b.dataset.w,g=b.dataset.g;
+   const get=()=>f==="cp"?ED._cats[+g].p:f==="wp"?r.w[+w].p:r[f];
+   const words=()=>f==="cp"?ED._cats[+g].t:f==="wp"?r.w[+w].t:f==="qp"?r.q:f==="lp"?r.lt:f==="rp"?r.rt:r.t;
+   const set=v=>{if(f==="cp")ED._cats[+g].p=v;else if(f==="wp")r.w[+w].p=v;else r[f]=v};
+   return openPicker(get(),v=>{if(v==="")v=wordPic(words());set(v);if(f==="cp")ieRender();else ieList()})}
+  if(!r)return;
+  if(k==="up"&&i>0){[R[i-1],R[i]]=[R[i],R[i-1]];return ieList(i-1,".ie-t[data-ie=up]")}
+  if(k==="down"&&i<R.length-1){[R[i+1],R[i]]=[R[i],R[i+1]];return ieList(i+1,".ie-t[data-ie=down]")}
+  if(k==="dup"){R.splice(i+1,0,JSON.parse(JSON.stringify(r)));return ieList(i+1)}
+  if(k==="del"){R.splice(i,1);let filler=null;if(!R.length){filler=ieBlank(ED.type);R.push(filler)}ieList();undoToast(`Item ${i+1} deleted.`,()=>{const R2=ED._rows;if(filler&&R2.length===1&&R2[0]===filler)R2.pop();R2.splice(Math.min(i,R2.length),0,r);ieList(i)});return}
+  if(k==="nminus"||k==="nplus"){r.n=Math.max(1,Math.min(20,(+r.n||1)+(k==="nplus"?1:-1)));row.querySelector('[data-f="n"]').value=r.n;makerPrev();return}
+  if(k==="wadd"){r.w=r.w||[];r.w.push({t:"",p:""});ieList(i,`.ie-w[data-w="${r.w.length-1}"] input`);return}
+  if(k==="wdel"){const w=+b.dataset.w,old=r.w[w];r.w.splice(w,1);ieList();undoToast("Wrong answer removed.",()=>{r.w.splice(w,0,old);ieList()});return}
+ });
+ el.addEventListener("input",e=>{const t=e.target,f=t.dataset.f;if(!f)return;
+  if(f==="ct"){ED._cats[+t.dataset.g].t=t.value;document.querySelectorAll(`.ie-g option[value="${t.dataset.g}"]`).forEach(o=>{const c=ED._cats[+t.dataset.g];o.textContent=(c.p?c.p+" ":"")+(c.t||"Group "+(+t.dataset.g+1))});return}
+  const row=t.closest(".ie-row");if(!row)return;const r=ED._rows[+row.dataset.i];
+  if(f==="wt")r.w[+t.dataset.w].t=t.value;else if(f==="n"||f==="g")r[f]=+t.value;else r[f]=t.value;
+  const c=$("#ie-cnt");if(c)c.textContent=rowsTo(ED.type,ED._rows).length+" ready"});
+ el.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName==="TEXTAREA")return;const t=e.target;if(!t.classList||!t.classList.contains("ie-in"))return;e.preventDefault();
+  if(t.dataset.f==="ct"){ED._cats.splice(+t.dataset.g+1,0,{t:"",p:""});ieRender();const L=document.querySelectorAll('#ie-glist [data-f="ct"]');L[+t.dataset.g+1].focus();return}
+  const row=t.closest(".ie-row");if(!row)return;const i=+row.dataset.i,r=ED._rows[i];
+  if(t.dataset.f==="wt"){if(!t.value.trim())return ieAdd(i+1,r);r.w.splice(+t.dataset.w+1,0,{t:"",p:""});return ieList(i,`.ie-w[data-w="${+t.dataset.w+1}"] input`)}
+  if(ED.type==="choose"&&t.dataset.f==="t"){if(!(r.w||[]).length){r.w=[{t:"",p:""}];return ieList(i,'.ie-w[data-w="0"] input')}}
+  if(ED.type==="choose"&&t.dataset.f==="q")return ieList(i,'[data-f="t"]');
+  if(ED.type==="match"&&t.dataset.f==="lt")return ieList(i,'[data-f="rt"]');
+  ieAdd(i+1,r)});
+}
 function makerPrev(){const el=$("#mkprev");if(!el||!ED)return;makerSync();
- let items=[];try{items=fromLines(ED.type,ED._txt||"")}catch(e){}
- const t={id:ED.id,title:ED.title||"Untitled",type:ED.type,items,std:ED.std,dom:ED.dom,cats:ED.cats};
+ ieBind();let items=[];try{items=ED._paste?fromLines(ED.type,ED._txt||""):rowsTo(ED.type,ED._rows)}catch(e){}
+ const t={id:ED.id,title:ED.title||"Untitled",type:ED.type,items,std:ED.std,dom:ED.dom,cats:catsTo()};
  el.innerHTML=`<div class="cover" style="cursor:default;transform:none">${coverArt(t).replace(/(<div class="cv-art[^>]*>)/,`$1<span class="cv-mine">Mine</span><span class="cv-badge">${esc(TYPES[t.type]||t.type)}</span>`)}<div class="cv-body"><b>${esc(t.title)}</b><span>${esc(TYPES[t.type]||t.type)} · ${items.length} items</span>${t.std?`<span>${esc(t.std)}</span>`:""}</div></div><p class="note" style="margin-top:8px">${items.length<2?"Add at least 2 items.":"Shelf: "+esc(shelfOf(Object.assign({src:"mine"},t)))}</p>`}
 
 const PF={choices:[["2","2 choices"],["3","3 choices"],["4","4 choices"],["all","All choices"],["none","No word bank (write only)"]],show:[["pic","Pictures only"],["picword","Picture and word"],["word","Words only"]],resp:[["point","Point or eye gaze"],["place","Cut and glue"],["circle","Circle"],["trace","Trace"],["write","Write"]],font:[["m","Regular"],["l","Large"],["xl","Extra large"]],per:[["0","As many as fit"],["1","1 per page"],["2","2 per page"],["4","4 per page"],["6","6 per page"]]};
@@ -1385,7 +1543,7 @@ function vdView(){
  <h2><i>1</i>Steps</h2>
  <label><span style="font-weight:900">Title</span><input type="text" id="vdt" value="${esc(VC.title)}"></label>
  <label style="display:block;margin:6px 0"><span style="font-weight:900">Start from a template</span><select id="vdtpl"><option value="">Choose a template…</option>${DIR_TEMPLATES.map((t,i)=>`<option value="${i}">${esc(t[0])}</option>`).join("")}</select></label>
- <p class="note" style="margin:4px 0">Tap a picture to change it.</p><div id="vds"></div>
+ <p class="note" style="margin:4px 0">Tap a picture to change it. Drag ⠿ to reorder. Press Enter for the next step.</p><div id="vds"></div>
  <div class="row"><button class="btn gh sm" data-a="vdadd">＋ Add step</button><button class="btn gh sm" data-a="vdsnap">📸 Snap steps</button></div>
  <h2><i>2</i>Layout</h2><div id="vdo"></div>
  <h2><i>3</i>Use it</h2>
@@ -1396,7 +1554,9 @@ function vdView(){
  </aside><section aria-label="Preview"><div class="pages" id="vdpv"></div></section></div>`;
  vdSteps0();buildOpts($("#vdo"),DIR_UI,()=>VC.opts,(k,v)=>{VC.opts[k]=v;vdChanged()});vdLib();vdIcons();vdDraw();
 }
-function vdSteps0(){$("#vds").innerHTML=VC.steps.map((s,i)=>`<div class="step-row" data-si="${i}"><button type="button" class="ic-btn" data-va="icon" title="Change picture">${iconH(s.icon||iconFor(s.text)||"⭐")}</button><input type="text" value="${esc(s.text)}" placeholder="Step ${i+1}" aria-label="Step ${i+1}"><button type="button" class="chip" data-va="up" title="Move up">↑</button><button type="button" class="chip" data-va="down" title="Move down">↓</button><button type="button" class="chip" data-va="del" title="Remove">✕</button></div>`).join("")}
+function vdSteps0(){const el=$("#vds");if(!el._on){el._on=1;el.addEventListener("pointerdown",e=>{const h=e.target.closest(".ie-drag");if(h)dragSort(e,h,".step-row",order=>{const st=VC.steps;VC.steps=order.map(k=>st[k]);vdSteps0();vdChanged()})});
+ el.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;e.preventDefault();const i=+e.target.closest("[data-si]").dataset.si;VC.steps.splice(i+1,0,{icon:"",text:""});vdSteps0();vdChanged();const L=document.querySelectorAll("#vds input");if(L[i+1])L[i+1].focus()})}
+ el.innerHTML=VC.steps.map((s,i)=>`<div class="step-row" data-si="${i}"><button type="button" class="ie-drag" title="Drag to move" aria-label="Drag to move step ${i+1}">⠿</button><button type="button" class="ic-btn" data-va="icon" title="Change picture">${iconH(s.icon||iconFor(s.text)||"⭐")}</button><input type="text" value="${esc(s.text)}" placeholder="Step ${i+1}" aria-label="Step ${i+1}"><button type="button" class="chip" data-va="up" title="Move up">↑</button><button type="button" class="chip" data-va="down" title="Move down">↓</button><button type="button" class="chip" data-va="dup" title="Make a copy">⧉</button><button type="button" class="chip" data-va="del" title="Remove">🗑</button></div>`).join("")}
 let vdT;function vdDraw(){clearTimeout(vdT);vdT=setTimeout(()=>{const p=$("#vdpv");if(p&&!$("#vdlive").checked)p.innerHTML=vdPage(VC)},100)}
 function vdChanged(){saveVC();vdDraw()}
 function vdLib(){const el=$("#vdlib");if(!el)return;el.innerHTML=VD.length?VD.map(d=>`<div class="srow" style="padding:4px 0;border-bottom:1px solid var(--soft)"><span style="font-weight:800">${esc(d.title||"Untitled")} <small class="note">${vdSteps(d).length} steps</small></span><span><button class="chip" data-vopen="${esc(d.id)}">Open</button><button class="chip" data-vdel="${esc(d.id)}">Delete</button></span></div>`).join(""):`<p class="note">Nothing saved yet. Use 💾 Save.</p>`}
@@ -1547,10 +1707,10 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#vdsc")){const nv=e.target.closest("[data-vnav]");if(e.target.closest("#vdscx")){VSC=null;$("#vdsc").classList.remove("on");return}if(nv){const n=vdSteps(VSC.doc).length;VSC.i=Math.max(0,Math.min(n-1,VSC.i+ +nv.dataset.vnav));vdScDraw();return}const st=e.target.closest(".d-step");if(st&&VSC){const i=+st.dataset.di;VSC.done.has(i)?VSC.done.delete(i):VSC.done.add(i);const n=vdSteps(VSC.doc).length;if((VSC.doc.opts||{}).layout==="one"&&VSC.done.has(i)&&VSC.i<n-1)setTimeout(()=>{VSC.i++;vdScDraw()},350);vdScDraw()}return}
  const t=e.target.closest("button");if(!t)return;
  const d=t.dataset,a=d.a;
- if(d.va){const r=t.closest("[data-si]"),i=+r.dataset.si,st=VC.steps;if(d.va==="icon")return openPicker(st[i].icon,v=>{st[i].icon=v;vdSteps0();vdChanged()});if(d.va==="del")st.splice(i,1);if(d.va==="up"&&i>0)[st[i-1],st[i]]=[st[i],st[i-1]];if(d.va==="down"&&i<st.length-1)[st[i+1],st[i]]=[st[i],st[i+1]];vdSteps0();vdChanged();return}
- if(d.ia){const i=+t.closest("[data-ii]").dataset.ii;if(d.ia==="del"){ICONS.splice(i,1);saveIcons();vdIcons();vdSteps0();vdDraw();return}return openPicker(ICONS[i].i,v=>{ICONS[i].i=v;saveIcons();vdIcons();vdSteps0();vdDraw()})}
+ if(d.va){const r=t.closest("[data-si]"),i=+r.dataset.si,st=VC.steps;if(d.va==="icon")return openPicker(st[i].icon,v=>{st[i].icon=v;vdSteps0();vdChanged()});if(d.va==="del"){const old=st[i];st.splice(i,1);vdSteps0();vdChanged();undoToast(`Step ${i+1} deleted.`,()=>{VC.steps.splice(Math.min(i,VC.steps.length),0,old);vdSteps0();vdChanged()});return}if(d.va==="dup")st.splice(i+1,0,JSON.parse(JSON.stringify(st[i])));if(d.va==="up"&&i>0)[st[i-1],st[i]]=[st[i],st[i-1]];if(d.va==="down"&&i<st.length-1)[st[i+1],st[i]]=[st[i],st[i+1]];vdSteps0();vdChanged();return}
+ if(d.ia){const i=+t.closest("[data-ii]").dataset.ii;if(d.ia==="del"){const old=ICONS[i];ICONS.splice(i,1);saveIcons();vdIcons();vdSteps0();vdDraw();undoToast(`Removed "${old.w||"picture"}".`,()=>{ICONS.splice(Math.min(i,ICONS.length),0,old);saveIcons();vdIcons();vdSteps0();vdDraw()});return}return openPicker(ICONS[i].i,v=>{ICONS[i].i=v;saveIcons();vdIcons();vdSteps0();vdDraw()})}
  if(d.vopen){const x=VD.find(y=>y.id===d.vopen);if(x){VC=JSON.parse(JSON.stringify(x));saveVC();vdView()}return}
- if(d.vdel){if(t.dataset.sure){VD=VD.filter(y=>y.id!==d.vdel);store.set("vdirs",VD);vdLib()}else{t.dataset.sure=1;t.textContent="Tap again"}return}
+ if(d.vdel){const i=VD.findIndex(y=>y.id===d.vdel);if(i<0)return;const old=VD[i];VD.splice(i,1);store.set("vdirs",VD);vdLib();undoToast(`Deleted "${old.title||"Untitled"}".`,()=>{VD.splice(Math.min(i,VD.length),0,old);store.set("vdirs",VD);vdLib()});return}
  if(d.ashare){const x=MY.find(y=>y.id===d.ashare);if(x)shareLink("act",x);return}
  if(d.play){S.pa=d.play;save();location.hash="play";return}
  if(d.work!==undefined){workView(sesBy(location.hash.slice(3)),+d.work);return}
@@ -1578,11 +1738,11 @@ document.addEventListener("click",e=>{
  if(d.use){S.act=d.use;save();location.hash="print";return}
  if(d.dup){const s=actBy(d.dup);const c=JSON.parse(JSON.stringify(s));c.id="my-"+uid();c.title=s.title+" (my copy)";delete c.src;editView(c);return}
  if(d.edit){editView(MY.find(x=>x.id===d.edit));return}
- if(d.del){if(t.dataset.sure){MY=MY.filter(x=>x.id!==d.del);store.set("acts",MY);activitiesView()}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
+ if(d.del){const i=MY.findIndex(x=>x.id===d.del);if(i<0)return;const old=MY[i];MY.splice(i,1);store.set("acts",MY);activitiesView._keep=true;activitiesView();undoToast(`Deleted "${old.title}".`,()=>{MY.splice(Math.min(i,MY.length),0,old);store.set("acts",MY);activitiesView._keep=true;activitiesView()});return}
  if(d.dom){ED.dom=ED.dom||[];ED.dom=ED.dom.includes(d.dom)?ED.dom.filter(x=>x!==d.dom):ED.dom.concat(d.dom);t.setAttribute("aria-pressed",ED.dom.includes(d.dom));makerPrev();return}
  if(d.pdup){const p=profBy(d.pdup);profEdit(Object.assign({},p,{_copy:true,src:p.src==="preset"?"profile":p.src}),p.src==="student"?"student":"profile");return}
  if(d.pedit){profEdit(profBy(d.pedit));return}
- if(d.pdel){if(t.dataset.sure){PROF=PROF.filter(x=>x.id!==d.pdel);S.sel=S.sel.filter(x=>x!==d.pdel);save();store.set("profiles",PROF);profilesView()}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
+ if(d.pdel){const i=PROF.findIndex(x=>x.id===d.pdel);if(i<0)return;const old=PROF[i],wasSel=S.sel.includes(old.id);PROF.splice(i,1);S.sel=S.sel.filter(x=>x!==old.id);save();store.set("profiles",PROF);profilesView();undoToast(`Deleted "${old.name}".`,()=>{PROF.splice(Math.min(i,PROF.length),0,old);if(wasSel&&!S.sel.includes(old.id))S.sel.push(old.id);save();store.set("profiles",PROF);profilesView()});return}
  if(d.mk){PE.mark=d.mk;document.querySelectorAll("[data-mk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mk===d.mk));return}
  if(a==="print"){try{window.print()}catch(err){$("#pmsg").textContent="Printing is blocked in this preview. Open made4u from its GitHub link to print."}}
  else if(a==="shuffle"){S.seed=(S.seed||1)+1;save();drawPages()}
@@ -1660,7 +1820,7 @@ document.addEventListener("change",e=>{
  if(t.id==="live"){$("#pages").contentEditable=t.checked;$("#livenote").hidden=!t.checked;if(!t.checked)drawPages();return}
  if(t.id==="thm"){S.th=t.checked;save();drawPages();return}
  if(t.id==="picm"){S.pic=t.checked;save();printView();return}
- if(t.id==="e-type"){ED.type=t.value;$("#fmt").innerHTML=FMT[ED.type]||"";$("#catw").hidden=ED.type!=="sort";makerPrev();return}
+ if(t.id==="e-type"){makerSync();ieRetype(t.value);return}
  if(t.dataset.abf){S.abf=Object.assign({},S.abf,{[t.dataset.abf]:t.checked});save();drawSugg();return}
  if(t.id==="pifile"&&t.files[0]){loadPic(t.files[0]);t.value="";return}
  if(t.id==="pg-file"&&t.files[0]){pagesMake(t.files[0]);t.value="";return}
@@ -1681,14 +1841,16 @@ document.addEventListener("submit",e=>{
  e.preventDefault();
  if(e.target.id==="nsf"){const sid=$("#ns-s").value,P=profBy(sid),ids=[...document.querySelectorAll("[data-na]:checked")].map(x=>x.dataset.na);if(!ids.length){$("#nsmsg").textContent="Pick at least one activity.";return}const s={id:uid(),sid,sname:P?P.name:"Student",date:$("#ns-d").value||today(),acts:ids.map(id=>{const a=actBy(id);return {id,title:a.title,dom:a.dom||[],items:[]}}),notes:""};SES.push(s);saveSes();location.hash="s-"+s.id;return}
  if(e.target.id==="edf"){
-  ED.title=$("#e-title").value.trim();ED.type=$("#e-type").value;ED.dir=$("#e-dir").value.trim();ED.std=$("#e-std").value.trim();
-  ED.cats=$("#e-cats").value.split(",").map(s=>s.trim()).filter(Boolean);ED.items=fromLines(ED.type,$("#e-items").value);delete ED.src;delete ED._txt;const wasEdit=ED._isEdit;delete ED._isEdit;
+  ED.title=$("#e-title").value.trim();ED.dir=$("#e-dir").value.trim();ED.std=$("#e-std").value.trim();
+  if(ED._paste){ED._rows=ieFromPaste($("#e-items").value);ED._paste=false}
+  ED.cats=catsTo();ED.items=rowsTo(ED.type,ED._rows);const keepRows=ED._rows,keepCats=ED._cats;["src","_txt","_rows","_cats","_paste","_ph","_stash"].forEach(k=>delete ED[k]);const wasEdit=ED._isEdit;delete ED._isEdit;
+  const back=()=>{ED._rows=keepRows;ED._cats=keepCats;ED._isEdit=wasEdit};
   const msg=$("#emsg");
-  if(!ED.title){msg.textContent="Add a title.";return}
-  if(ED.items.length<2){msg.textContent="Add at least 2 items in the format shown above.";return}
-  if(ED.type==="sort"&&ED.cats.length<2){msg.textContent="Add at least 2 groups for sorting.";return}
+  if(!ED.title){back();msg.textContent="Add a title.";$("#e-title").focus();return}
+  if(ED.items.length<2){back();msg.textContent=ED.type==="choose"?"Add at least 2 items, each with a question and a right answer.":"Add at least 2 items.";return}
+  if(ED.type==="sort"&&ED.cats.length<2){back();msg.textContent="Add at least 2 groups for sorting.";return}
   if(ED.type!=="sort")delete ED.cats;
-  MY=MY.filter(x=>x.id!==ED.id);MY.push(ED);if(!store.set("acts",MY)){msg.textContent="This device is out of space. Remove some pictures or activities.";return}
+  MY=MY.filter(x=>x.id!==ED.id);MY.push(ED);if(!store.set("acts",MY)){MY=MY.filter(x=>x!==ED);back();msg.textContent="This device is out of space. Remove some pictures or activities.";return}
   const nid=ED.id;S.act=nid;ED=null;if((S.fsrc||"all")==="bank")S.fsrc="all";S.filt=[];S.filtT=[];S.q="";save();activitiesView._keep=true;activitiesView();
   const c=document.querySelector(`[data-aopen="${CSS.escape(nid)}"]`);if(c){c.classList.add("just");c.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>c.classList.remove("just"),2600)}
   toastLib(wasEdit?"Saved your changes.":"Added to your library. Tap it to print or play.");
